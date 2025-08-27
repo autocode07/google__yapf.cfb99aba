@@ -258,11 +258,6 @@ def _FindAncestorAtIndent(node, indent):
     # the way to the root.
     parent_indent = pytree_utils.GetNodeAnnotation(
         node.parent, pytree_utils.Annotation.CHILD_INDENT)
-    if parent_indent is not None and indent.startswith(parent_indent):
-      return node
-    else:
-      # Keep looking up the tree.
-      return _FindAncestorAtIndent(node.parent, indent)
 
 
 def _AnnotateIndents(tree):
