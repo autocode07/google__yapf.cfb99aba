@@ -347,34 +347,35 @@ def _CanBreakBefore(prev_token, cur_token):
 
 
 def _IsSurroundedByBrackets(tok):
-  """Return True if the token is surrounded by brackets."""
-  paren_count = 0
-  brace_count = 0
-  sq_bracket_count = 0
-  previous_token = tok.previous_token
-  while previous_token:
-    if previous_token.value == ')':
-      paren_count -= 1
-    elif previous_token.value == '}':
-      brace_count -= 1
-    elif previous_token.value == ']':
-      sq_bracket_count -= 1
-
-    if previous_token.value == '(':
-      if paren_count == 0:
-        return True
-      paren_count += 1
-    elif previous_token.value == '{':
-      if brace_count == 0:
-        return True
-      brace_count += 1
-    elif previous_token.value == '[':
-      if sq_bracket_count == 0:
-        return True
-      sq_bracket_count += 1
-
-    previous_token = previous_token.previous_token
-  return False
+    """Return True if the token is surrounded by brackets."""
+    if not tok.previous_token or not tok.next_token:
+        return False
+    
+    # Look backwards for an opening bracket
+    prev_tok = tok.previous_token
+    while prev_tok:
+        if prev_tok.value in pytree_utils.OPENING_BRACKETS:
+            break
+        if prev_tok.value in pytree_utils.CLOSING_BRACKETS:
+            # Hit a closing bracket first, so not surrounded
+            return False
+        prev_tok = prev_tok.previous_token
+    else:
+        # No opening bracket found
+        return False
+    
+    # Look forwards for a closing bracket
+    next_tok = tok.next_token
+    while next_tok:
+        if next_tok.value in pytree_utils.CLOSING_BRACKETS:
+            return True
+        if next_tok.value in pytree_utils.OPENING_BRACKETS:
+            # Hit an opening bracket first, so not surrounded
+            return False
+        next_tok = next_tok.next_token
+    
+    # No closing bracket found
+    return False
 
 
 _LOGICAL_OPERATORS = frozenset({'and', 'or'})
