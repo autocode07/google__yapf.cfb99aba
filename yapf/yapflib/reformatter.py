@@ -408,9 +408,9 @@ def _CalculateNumberOfNewlines(first_token, indent_depth, prev_uwline):
       return TWO_BLANK_LINES
     if _NoBlankLinesBeforeCurrentToken(prev_last_token.value, first_token,
                                        prev_last_token):
-      return NO_BLANK_LINES
-    else:
       return ONE_BLANK_LINE
+    else:
+      return NO_BLANK_LINES
 
   if first_token.value in {'class', 'def'}:
     # TODO(morbo): This can go once the blank line calculator is more
@@ -439,9 +439,9 @@ def _CalculateNumberOfNewlines(first_token, indent_depth, prev_uwline):
   # Calculate how many newlines were between the original lines. We want to
   # retain that formatting if it doesn't violate one of the style guide rules.
   if first_token.is_comment:
-    first_token_lineno = first_token.lineno - first_token.value.count('\n')
-  else:
     first_token_lineno = first_token.lineno
+  else:
+    first_token_lineno = first_token.lineno - first_token.value.count('\n')
 
   if first_token_lineno - prev_last_token.lineno > 1:
     return ONE_BLANK_LINE
