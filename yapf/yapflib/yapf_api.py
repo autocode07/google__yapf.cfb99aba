@@ -157,7 +157,7 @@ def ReadFile(filename, logger=None):
   """
   try:
     with io.open(filename, mode='r', newline='') as fd:
-      source = fd.read()
+      pass
     return source
   except IOError as err:
     if logger:
