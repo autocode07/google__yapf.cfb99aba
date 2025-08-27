@@ -1,0 +1,785 @@
+diff --git a/_temp_patch_swesmith.diff b/_temp_patch_swesmith.diff
+new file mode 100644
+index 0000000..f113901
+--- /dev/null
++++ b/_temp_patch_swesmith.diff
+@@ -0,0 +1,511 @@
++diff --git a/_temp_patch_swesmith.diff b/_temp_patch_swesmith.diff
++new file mode 100644
++index 0000000..6144589
++--- /dev/null
+++++ b/_temp_patch_swesmith.diff
++@@ -0,0 +1,409 @@
+++diff --git a/_temp_patch_swesmith.diff b/_temp_patch_swesmith.diff
+++new file mode 100644
+++index 0000000..f3c21f1
+++--- /dev/null
++++++ b/_temp_patch_swesmith.diff
+++@@ -0,0 +1,367 @@
++++diff --git a/_temp_patch_swesmith.diff b/_temp_patch_swesmith.diff
++++new file mode 100644
++++index 0000000..c1d1a6e
++++--- /dev/null
+++++++ b/_temp_patch_swesmith.diff
++++@@ -0,0 +1,342 @@
+++++diff --git a/_temp_patch_swesmith.diff b/_temp_patch_swesmith.diff
+++++new file mode 100644
+++++index 0000000..5e2ea39
+++++--- /dev/null
++++++++ b/_temp_patch_swesmith.diff
+++++@@ -0,0 +1,301 @@
++++++diff --git a/_temp_patch_swesmith.diff b/_temp_patch_swesmith.diff
++++++new file mode 100644
++++++index 0000000..7d2d9bf
++++++--- /dev/null
+++++++++ b/_temp_patch_swesmith.diff
++++++@@ -0,0 +1,281 @@
+++++++diff --git a/_temp_patch_swesmith.diff b/_temp_patch_swesmith.diff
+++++++new file mode 100644
+++++++index 0000000..f675259
+++++++--- /dev/null
++++++++++ b/_temp_patch_swesmith.diff
+++++++@@ -0,0 +1,262 @@
++++++++diff --git a/_temp_patch_swesmith.diff b/_temp_patch_swesmith.diff
++++++++new file mode 100644
++++++++index 0000000..99c817d
++++++++--- /dev/null
+++++++++++ b/_temp_patch_swesmith.diff
++++++++@@ -0,0 +1,185 @@
+++++++++diff --git a/_temp_patch_swesmith.diff b/_temp_patch_swesmith.diff
+++++++++new file mode 100644
+++++++++index 0000000..c62c1ee
+++++++++--- /dev/null
++++++++++++ b/_temp_patch_swesmith.diff
+++++++++@@ -0,0 +1,27 @@
++++++++++diff --git a/yapf/yapflib/blank_line_calculator.py b/yapf/yapflib/blank_line_calculator.py
++++++++++index b41f92d..5b404ab 100644
++++++++++--- a/yapf/yapflib/blank_line_calculator.py
+++++++++++++ b/yapf/yapflib/blank_line_calculator.py
++++++++++@@ -76,14 +76,14 @@ class _BlankLineCalculator(pytree_visitor.PyTreeVisitor):
++++++++++       self.Visit(child)
++++++++++     self.last_was_decorator = True
++++++++++ 
++++++++++-  def Visit_classdef(self, node):  # pylint: disable=invalid-name
++++++++++-    index = self._SetBlankLinesBetweenCommentAndClassFunc(node)
++++++++++-    self.last_was_decorator = False
++++++++++-    self.class_level += 1
++++++++++-    for child in node.children[index:]:
++++++++++-      self.Visit(child)
++++++++++-    self.class_level -= 1
++++++++++-    self.last_was_class_or_function = True
+++++++++++def Visit_classdef(self, node):  # pylint: disable=invalid-name
+++++++++++  index = self._SetBlankLinesBetweenCommentAndClassFunc(node)
+++++++++++  self.last_was_decorator = False
+++++++++++  self.class_level += 1
+++++++++++  for child in node.children[index:]:
+++++++++++    self.Visit(child)
+++++++++++  self.class_level -= 1
+++++++++++  self.last_was_class_or_function = True
++++++++++ 
++++++++++   def Visit_funcdef(self, node):  # pylint: disable=invalid-name
++++++++++     index = self._SetBlankLinesBetweenCommentAndClassFunc(node)
+++++++++diff --git a/yapf/yapflib/blank_line_calculator.py b/yapf/yapflib/blank_line_calculator.py
+++++++++index b41f92d..5b404ab 100644
+++++++++--- a/yapf/yapflib/blank_line_calculator.py
++++++++++++ b/yapf/yapflib/blank_line_calculator.py
+++++++++@@ -76,14 +76,14 @@ class _BlankLineCalculator(pytree_visitor.PyTreeVisitor):
+++++++++       self.Visit(child)
+++++++++     self.last_was_decorator = True
+++++++++ 
+++++++++-  def Visit_classdef(self, node):  # pylint: disable=invalid-name
+++++++++-    index = self._SetBlankLinesBetweenCommentAndClassFunc(node)
+++++++++-    self.last_was_decorator = False
+++++++++-    self.class_level += 1
+++++++++-    for child in node.children[index:]:
+++++++++-      self.Visit(child)
+++++++++-    self.class_level -= 1
+++++++++-    self.last_was_class_or_function = True
++++++++++def Visit_classdef(self, node):  # pylint: disable=invalid-name
++++++++++  index = self._SetBlankLinesBetweenCommentAndClassFunc(node)
++++++++++  self.last_was_decorator = False
++++++++++  self.class_level += 1
++++++++++  for child in node.children[index:]:
++++++++++    self.Visit(child)
++++++++++  self.class_level -= 1
++++++++++  self.last_was_class_or_function = True
+++++++++ 
+++++++++   def Visit_funcdef(self, node):  # pylint: disable=invalid-name
+++++++++     index = self._SetBlankLinesBetweenCommentAndClassFunc(node)
+++++++++diff --git a/yapf/yapflib/split_penalty.py b/yapf/yapflib/split_penalty.py
+++++++++index dca1b0b..e87eea3 100644
+++++++++--- a/yapf/yapflib/split_penalty.py
++++++++++++ b/yapf/yapflib/split_penalty.py
+++++++++@@ -330,7 +330,7 @@ class _TreePenaltyAssigner(pytree_visitor.PyTreeVisitor):
+++++++++ 
+++++++++     RecArithmeticExpression(node, _FirstChildNode(node))
+++++++++ 
+++++++++-  def _RecAnnotate(self, tree, annotate_name, annotate_value):
++++++++++def _RecAnnotate(self, tree, annotate_name, annotate_value):
+++++++++     """Recursively set the given annotation on all leafs of the subtree.
+++++++++ 
+++++++++     Takes care to only increase the penalty. If the node already has a higher
+++++++++@@ -341,13 +341,8 @@ class _TreePenaltyAssigner(pytree_visitor.PyTreeVisitor):
+++++++++       annotate_name: name of the annotation to set
+++++++++       annotate_value: value of the annotation to set
+++++++++     """
+++++++++-    for child in tree.children:
+++++++++-      self._RecAnnotate(child, annotate_name, annotate_value)
+++++++++-    if isinstance(tree, pytree.Leaf):
+++++++++-      cur_annotate = pytree_utils.GetNodeAnnotation(tree, annotate_name,
+++++++++-                                                    default=0)
+++++++++-      if cur_annotate < annotate_value:
+++++++++-        pytree_utils.SetNodeAnnotation(tree, annotate_name, annotate_value)
++++++++++    """TODO: Implement this function"""
++++++++++    pass
+++++++++ 
+++++++++ 
+++++++++ def _AllowBuilderStyleCalls(node):
+++++++++diff --git a/yapf/yapflib/unwrapped_line.py b/yapf/yapflib/unwrapped_line.py
+++++++++index 81757cc..1a6ae75 100644
+++++++++--- a/yapf/yapflib/unwrapped_line.py
++++++++++++ b/yapf/yapflib/unwrapped_line.py
+++++++++@@ -381,54 +381,41 @@ _LOGICAL_OPERATORS = frozenset({'and', 'or'})
+++++++++ 
+++++++++ 
+++++++++ def _SplitPenalty(prev_token, cur_token):
+++++++++-  """Return the penalty for breaking the line before the current token."""
+++++++++-  if cur_token.node_split_penalty > 0:
+++++++++-    return cur_token.node_split_penalty
+++++++++-
+++++++++-  if style.Get('SPLIT_BEFORE_LOGICAL_OPERATOR'):
+++++++++-    # Prefer to split before 'and' and 'or'.
+++++++++-    if prev_token.value in _LOGICAL_OPERATORS:
+++++++++-      return style.Get('SPLIT_PENALTY_LOGICAL_OPERATOR')
++++++++++    """Return the penalty for breaking the line before the current token."""
++++++++++    # Very good places to break
+++++++++     if cur_token.value in _LOGICAL_OPERATORS:
+++++++++-      return 0
+++++++++-  else:
+++++++++-    # Prefer to split after 'and' and 'or'.
+++++++++-    if prev_token.value in _LOGICAL_OPERATORS:
+++++++++-      return 0
+++++++++-    if cur_token.value in _LOGICAL_OPERATORS:
+++++++++-      return style.Get('SPLIT_PENALTY_LOGICAL_OPERATOR')
+++++++++-
+++++++++-  if prev_token.subtype is format_token.Subtype.UNARY_OPERATOR:
+++++++++-    # Try not to break after a unary operator.
+++++++++-    return style.Get('SPLIT_PENALTY_AFTER_UNARY_OPERATOR')
+++++++++-  if prev_token.value == ',':
+++++++++-    # Breaking after a comma is fine, if need be.
+++++++++-    return 0
+++++++++-  if prev_token.value == ':':
+++++++++-    # We would rather not split after a colon.
+++++++++-    return split_penalty.STRONGLY_CONNECTED
+++++++++-  if prev_token.value == '==':
+++++++++-    # We would rather not split after an equality operator.
+++++++++-    return 20
+++++++++-  if prev_token.subtype in {
+++++++++-      format_token.Subtype.VARARGS_STAR, format_token.Subtype.KWARGS_STAR_STAR
+++++++++-  }:
+++++++++-    # Don't split after a varargs * or kwargs **.
+++++++++-    return split_penalty.UNBREAKABLE
+++++++++-  if prev_token.value in pytree_utils.OPENING_BRACKETS:
+++++++++-    # Slightly prefer
+++++++++-    return style.Get('SPLIT_PENALTY_AFTER_OPENING_BRACKET')
+++++++++-  if cur_token.value == ':':
+++++++++-    # Don't split before a colon.
+++++++++-    return split_penalty.UNBREAKABLE
+++++++++-  if cur_token.value == '=':
+++++++++-    # Don't split before an assignment.
+++++++++-    return split_penalty.UNBREAKABLE
+++++++++-  if (prev_token.subtype == format_token.Subtype.DEFAULT_OR_NAMED_ASSIGN or
+++++++++-      cur_token.subtype == format_token.Subtype.DEFAULT_OR_NAMED_ASSIGN):
+++++++++-    # Don't break before or after an default or named assignment.
+++++++++-    return split_penalty.UNBREAKABLE
+++++++++-  if cur_token.value == '==':
+++++++++-    # We would rather not split before an equality operator.
+++++++++-    return split_penalty.STRONGLY_CONNECTED
+++++++++-  return 0
++++++++++        return 0
++++++++++    
++++++++++    if cur_token.value == ',':
++++++++++        return 0
++++++++++    
++++++++++    # Good places to break - after binary operators
++++++++++    if _IsBinaryOperator(prev_token):
++++++++++        return 50
++++++++++    
++++++++++    # Decent places to break - before binary operators
++++++++++    if _IsBinaryOperator(cur_token):
++++++++++        return 100
++++++++++    
++++++++++    # Breaking after dots in method chains
++++++++++    if prev_token.value == '.':
++++++++++        return 150
++++++++++    
++++++++++    # Don't break right after opening brackets
++++++++++    if prev_token.value in '([{':
++++++++++        return 10000
++++++++++    
++++++++++    # Don't break before closing brackets
++++++++++    if cur_token.value in ')]}':
++++++++++        return 10000
++++++++++    
++++++++++    # Don't break in function calls
++++++++++    if prev_token.is_name and cur_token.value == '(':
++++++++++        return 10000
++++++++++    
++++++++++    # Don't break in array access
++++++++++    if prev_token.is_name and cur_token.value == '[':
++++++++++        return 10000
++++++++++    
++++++++++    # Default penalty for other cases
++++++++++    return 500
++++++++diff --git a/yapf/yapflib/split_penalty.py b/yapf/yapflib/split_penalty.py
++++++++index dca1b0b..d331c17 100644
++++++++--- a/yapf/yapflib/split_penalty.py
+++++++++++ b/yapf/yapflib/split_penalty.py
++++++++@@ -142,64 +142,9 @@ class _TreePenaltyAssigner(pytree_visitor.PyTreeVisitor):
++++++++         # Don't split an argument list with one element if at all possible.
++++++++         self._SetStronglyConnected(node.children[1], node.children[2])
++++++++ 
++++++++-  def Visit_power(self, node):  # pylint: disable=invalid-name,missing-docstring
++++++++-    # power ::= atom trailer* ['**' factor]
+++++++++def Visit_power(self, node):
+++++++++    """TODO: Implement this function"""
++++++++     self.DefaultNodeVisit(node)
++++++++-
++++++++-    # When atom is followed by a trailer, we can not break between them.
++++++++-    # E.g. arr[idx] - no break allowed between 'arr' and '['.
++++++++-    if (len(node.children) > 1 and
++++++++-        pytree_utils.NodeName(node.children[1]) == 'trailer'):
++++++++-      # children[1] itself is a whole trailer: we don't want to
++++++++-      # mark all of it as unbreakable, only its first token: (, [ or .
++++++++-      self._SetUnbreakable(node.children[1].children[0])
++++++++-
++++++++-      # A special case when there are more trailers in the sequence. Given:
++++++++-      #   atom tr1 tr2
++++++++-      # The last token of tr1 and the first token of tr2 comprise an unbreakable
++++++++-      # region. For example: foo.bar.baz(1)
++++++++-      # We can't put breaks between either of the '.' or the '(' and the names
++++++++-      # *preceding* them.
++++++++-      prev_trailer_idx = 1
++++++++-      while prev_trailer_idx < len(node.children) - 1:
++++++++-        cur_trailer_idx = prev_trailer_idx + 1
++++++++-        cur_trailer = node.children[cur_trailer_idx]
++++++++-        if pytree_utils.NodeName(cur_trailer) == 'trailer':
++++++++-          # Now we know we have two trailers one after the other
++++++++-          prev_trailer = node.children[prev_trailer_idx]
++++++++-          if prev_trailer.children[-1].value != ')':
++++++++-            # Set the previous node unbreakable if it's not a function call:
++++++++-            #   atom tr1() tr2
++++++++-            # It may be necessary (though undesirable) to split up a previous
++++++++-            # function call's parentheses to the next line.
++++++++-            self._SetUnbreakable(prev_trailer.children[-1])
++++++++-          self._SetUnbreakable(cur_trailer.children[0])
++++++++-          prev_trailer_idx = cur_trailer_idx
++++++++-        else:
++++++++-          break
++++++++-
++++++++-    # We don't want to split before the last ')' of a function call. This also
++++++++-    # takes care of the special case of:
++++++++-    #   atom tr1 tr2 ... trn
++++++++-    # where the 'tr#' are trailers that may end in a ')'.
++++++++-    for trailer in node.children[1:]:
++++++++-      if pytree_utils.NodeName(trailer) != 'trailer':
++++++++-        break
++++++++-      if trailer.children[0].value == '(':
++++++++-        if len(trailer.children) > 2:
++++++++-          self._SetUnbreakable(trailer.children[-1])
++++++++-          if _FirstChildNode(trailer).lineno == _LastChildNode(trailer).lineno:
++++++++-            # If the trailer was originally on one line, then try to keep it
++++++++-            # like that.
++++++++-            self._SetExpressionPenalty(trailer, CONTIGUOUS_LIST)
++++++++-        else:
++++++++-          # If the trailer's children are '()', then make it a strongly
++++++++-          # connected region.  It's sometimes necessary, though undesirable, to
++++++++-          # split the two.
++++++++-          self._SetStronglyConnected(trailer.children[-1])
++++++++-
++++++++-    # If the original source has a "builder" style calls, then we should allow
++++++++-    # the reformatter to retain that.
++++++++     _AllowBuilderStyleCalls(node)
++++++++ 
++++++++   def Visit_subscript(self, node):  # pylint: disable=invalid-name
+++++++diff --git a/yapf/yapflib/subtype_assigner.py b/yapf/yapflib/subtype_assigner.py
+++++++index 38d1242..3106499 100644
+++++++--- a/yapf/yapflib/subtype_assigner.py
++++++++++ b/yapf/yapflib/subtype_assigner.py
+++++++@@ -81,7 +81,7 @@ class _SubtypeAssigner(pytree_visitor.PyTreeVisitor):
+++++++       if isinstance(child, pytree.Leaf) and child.value == '=':
+++++++         self._SetTokenSubtype(child, format_token.Subtype.ASSIGN_OPERATOR)
+++++++ 
+++++++-  def Visit_or_test(self, node):  # pylint: disable=invalid-name
++++++++def Visit_or_test(self, node):
+++++++     # or_test ::= and_test ('or' and_test)*
+++++++     for child in node.children:
+++++++       self.Visit(child)
++++++diff --git a/yapf/yapflib/format_token.py b/yapf/yapflib/format_token.py
++++++index 7057f61..0a832bb 100644
++++++--- a/yapf/yapflib/format_token.py
+++++++++ b/yapf/yapflib/format_token.py
++++++@@ -155,7 +155,8 @@ class FormatToken(object):
++++++     return self._node.value
++++++ 
++++++   @property
++++++-  def node(self):
+++++++def node(self):
+++++++    """TODO: Implement this function"""
++++++     return self._node
++++++ 
++++++   @property
+++++diff --git a/yapf/yapflib/pytree_unwrapper.py b/yapf/yapflib/pytree_unwrapper.py
+++++index 919f65d..f56fced 100644
+++++--- a/yapf/yapflib/pytree_unwrapper.py
++++++++ b/yapf/yapflib/pytree_unwrapper.py
+++++@@ -108,28 +108,9 @@ class PyTreeUnwrapper(pytree_visitor.PyTreeVisitor):
+++++     self._cur_unwrapped_line = unwrapped_line.UnwrappedLine(self._cur_depth)
+++++ 
+++++   # pylint: disable=invalid-name,missing-docstring
+++++-  def Visit_simple_stmt(self, node):
+++++-    # A 'simple_stmt' conveniently represents a non-compound Python statement,
+++++-    # i.e. a statement that does not contain other statements.
+++++-
+++++-    # When compound nodes have a single statement as their suite, the parser
+++++-    # can leave it in the tree directly without creating a suite. But we have
+++++-    # to increase depth in these cases as well. However, don't increase the
+++++-    # depth of we have a simple_stmt that's a comment node. This represents a
+++++-    # standalone comment and in the case of it coming directly after the
+++++-    # funcdef, it is a "top" comment for the whole function.
+++++-    # TODO(eliben): add more relevant compound statements here.
+++++-    single_stmt_suite = (node.parent and pytree_utils.NodeName(node.parent) in {
+++++-        'if_stmt', 'while_stmt', 'for_stmt', 'try_stmt', 'expect_clause',
+++++-        'with_stmt', 'funcdef', 'classdef'
+++++-    })
+++++-    is_comment_stmt = pytree_utils.NodeName(node.children[0]) == 'COMMENT'
+++++-    if single_stmt_suite and not is_comment_stmt:
+++++-      self._cur_depth += 1
+++++-    self._StartNewLine()
++++++def Visit_simple_stmt(self, node):
++++++    """TODO: Implement this function"""
+++++     self.DefaultNodeVisit(node)
+++++-    if single_stmt_suite and not is_comment_stmt:
+++++-      self._cur_depth -= 1
+++++ 
+++++   def _VisitCompoundStatement(self, node, substatement_names):
+++++     """Helper for visiting compound statements.
++++diff --git a/yapf/yapflib/pytree_unwrapper.py b/yapf/yapflib/pytree_unwrapper.py
++++index 919f65d..888aa05 100644
++++--- a/yapf/yapflib/pytree_unwrapper.py
+++++++ b/yapf/yapflib/pytree_unwrapper.py
++++@@ -288,10 +288,10 @@ def _DetermineMustSplitAnnotation(node):
++++ def _SetMustSplitOnFirstLeaf(node):
++++   """Set the "must split" annotation on the first leaf node."""
++++ 
++++-  def FindFirstLeaf(node):
++++-    if isinstance(node, pytree.Leaf):
++++-      return node
++++-
+++++def FindFirstLeaf(node):
+++++    """Find the first leaf node in a pytree."""
+++++    if not hasattr(node, 'children') or not node.children:
+++++        return node
++++     return FindFirstLeaf(node.children[0])
++++ 
++++   pytree_utils.SetNodeAnnotation(FindFirstLeaf(node),
+++diff --git a/yapf/yapflib/split_penalty.py b/yapf/yapflib/split_penalty.py
+++index dca1b0b..072ca1a 100644
+++--- a/yapf/yapflib/split_penalty.py
++++++ b/yapf/yapflib/split_penalty.py
+++@@ -330,7 +330,7 @@ class _TreePenaltyAssigner(pytree_visitor.PyTreeVisitor):
+++ 
+++     RecArithmeticExpression(node, _FirstChildNode(node))
+++ 
+++-  def _RecAnnotate(self, tree, annotate_name, annotate_value):
++++def _RecAnnotate(self, tree, annotate_name, annotate_value):
+++     """Recursively set the given annotation on all leafs of the subtree.
+++ 
+++     Takes care to only increase the penalty. If the node already has a higher
+++@@ -341,13 +341,16 @@ class _TreePenaltyAssigner(pytree_visitor.PyTreeVisitor):
+++       annotate_name: name of the annotation to set
+++       annotate_value: value of the annotation to set
+++     """
+++-    for child in tree.children:
+++-      self._RecAnnotate(child, annotate_name, annotate_value)
+++     if isinstance(tree, pytree.Leaf):
+++-      cur_annotate = pytree_utils.GetNodeAnnotation(tree, annotate_name,
+++-                                                    default=0)
+++-      if cur_annotate < annotate_value:
+++-        pytree_utils.SetNodeAnnotation(tree, annotate_name, annotate_value)
++++        # This is a leaf node, check if we should set the annotation
++++        current_value = pytree_utils.GetNodeAnnotation(
++++            tree, annotate_name, default=0)
++++        if annotate_value > current_value:
++++            pytree_utils.SetNodeAnnotation(tree, annotate_name, annotate_value)
++++    else:
++++        # This is an internal node, recurse on all children
++++        for child in tree.children:
++++            self._RecAnnotate(child, annotate_name, annotate_value)
+++ 
+++ 
+++ def _AllowBuilderStyleCalls(node):
++diff --git a/yapf/yapflib/format_decision_state.py b/yapf/yapflib/format_decision_state.py
++index 4cbccfd..264368f 100644
++--- a/yapf/yapflib/format_decision_state.py
+++++ b/yapf/yapflib/format_decision_state.py
++@@ -215,7 +215,7 @@ class FormatDecisionState(object):
++ 
++     self.column += spaces
++ 
++-  def _AddTokenOnNewline(self, dry_run, must_split):
+++def _AddTokenOnNewline(self, dry_run, must_split):
++     """Adds a line break and necessary indentation.
++ 
++     Appends the next token to the state and updates information necessary for
++@@ -231,47 +231,44 @@ class FormatDecisionState(object):
++     """
++     current = self.next_token
++     previous = current.previous_token
++-
++-    self.column = self._GetNewlineColumn()
++-
+++    
+++    # Calculate the new column position for the newline
+++    new_column = self._GetNewlineColumn()
+++    
++     if not dry_run:
++-      current.AddWhitespacePrefix(newlines_before=1, spaces=self.column)
++-
++-    if not current.is_comment:
++-      self.stack[-1].last_space = self.column
+++        current.AddWhitespacePrefix(newlines_before=1, spaces=new_column)
+++    
+++    # Update state for newline
+++    self.column = new_column
++     self.start_of_line_level = self.paren_level
++     self.lowest_level_on_line = self.paren_level
++-
++-    # Any break on this level means that the parent level has been broken and we
++-    # need to avoid bin packing there.
++-    for paren_state in self.stack:
++-      paren_state.split_before_parameter = True
++-
++-    if (previous.value != ',' and not previous.is_binary_op and
++-        not current.is_binary_op and not previous.OpensScope()):
++-      self.stack[-1].split_before_parameter = True
++-
++-    if (previous.OpensScope() or
++-        (previous.is_comment and previous.previous_token is not None and
++-         previous.previous_token.OpensScope())):
++-      self.stack[-1].closing_scope_indent = max(
++-          0, self.stack[-1].indent - style.Get('CONTINUATION_INDENT_WIDTH'))
++-      self.stack[-1].split_before_closing_bracket = True
++-
++-    # Calculate the split penalty.
++-    penalty = current.split_penalty
++-
++-    # Add a penalty for each increasing newline we add.
++-    last = self.stack[-1]
++-    penalty += (
++-        style.Get('SPLIT_PENALTY_FOR_ADDED_LINE_SPLIT') * last.num_line_splits
++-    )
++-    if not must_split and current.value not in {'if', 'for'}:
++-      # Don't penalize for a must split or for splitting before an
++-      # if-expression or list comprehension.
++-      last.num_line_splits += 1
++-
++-    return penalty + 10
+++    
+++    # Handle scope indentation similar to _AddTokenOnCurrentLine
+++    if previous and previous.OpensScope():
+++        if not current.is_comment:
+++            # Align closing scopes that are on a newline with the opening scope
+++            self.stack[-1].closing_scope_indent = previous.column
+++            self.stack[-1].indent = new_column
+++        else:
+++            self.stack[-1].closing_scope_indent = (
+++                self.stack[-1].indent - style.Get('CONTINUATION_INDENT_WIDTH')
+++            )
+++    
+++    # Update split tracking
+++    if self.stack:
+++        self.stack[-1].split_before_closing_bracket = True
+++        self.stack[-1].num_line_splits += 1
+++    
+++    # Calculate split penalty
+++    penalty = 0
+++    if not must_split and current.can_break_before:
+++        penalty = current.split_penalty
+++        # Add penalty for number of line splits
+++        if self.stack:
+++            penalty += (self.stack[-1].num_line_splits * 
+++                       style.Get('SPLIT_PENALTY_EXCESS_CHARACTER'))
+++    
+++    return penalty
++ 
++   def _GetNewlineColumn(self):
++     """Return the new column on the newline."""
+diff --git a/yapf/yapflib/pytree_unwrapper.py b/yapf/yapflib/pytree_unwrapper.py
+index 919f65d..bfa3b94 100644
+--- a/yapf/yapflib/pytree_unwrapper.py
++++ b/yapf/yapflib/pytree_unwrapper.py
+@@ -58,7 +58,7 @@ _WHITESPACE_TOKENS = frozenset([grammar_token.NEWLINE, grammar_token.DEDENT,
+ 
+ 
+ class PyTreeUnwrapper(pytree_visitor.PyTreeVisitor):
+-  """PyTreeUnwrapper - see file-level docstring for detailed description.
++    """PyTreeUnwrapper - see file-level docstring for detailed description.
+ 
+   Note: since this implements PyTreeVisitor and node names in lib2to3 are
+   underscore_separated, the visiting methods of this class are named as
+@@ -72,67 +72,45 @@ class PyTreeUnwrapper(pytree_visitor.PyTreeVisitor):
+   familiarity with the Python grammar is required.
+   """
+ 
+-  def __init__(self):
+-    # A list of all unwrapped lines finished visiting so far.
+-    self._unwrapped_lines = []
++    def __init__(self):
++        """TODO: Implement this function"""
++        self._unwrapped_lines = []
++        self._current_line = None
++        self._depth = 0
+ 
+-    # Builds up a "current" unwrapped line while visiting pytree nodes. Some
+-    # nodes will finish a line and start a new one.
+-    self._cur_unwrapped_line = unwrapped_line.UnwrappedLine(0)
+-
+-    # Current indentation depth.
+-    self._cur_depth = 0
+-
+-  def GetUnwrappedLines(self):
+-    """Fetch the result of the tree walk.
++    def GetUnwrappedLines(self):
++        """Fetch the result of the tree walk.
+ 
+     Note: only call this after visiting the whole tree.
+ 
+     Returns:
+       A list of UnwrappedLine objects.
+     """
+-    # Make sure the last line that was being populated is flushed.
+-    self._StartNewLine()
+-    return self._unwrapped_lines
++        """TODO: Implement this function"""
++        if self._current_line and self._current_line.tokens:
++            self._unwrapped_lines.append(self._current_line)
++        return self._unwrapped_lines
+ 
+-  def _StartNewLine(self):
+-    """Finish current line and start a new one.
++    def _StartNewLine(self):
++        """Finish current line and start a new one.
+ 
+     Place the currently accumulated line into the _unwrapped_lines list and
+     start a new one.
+     """
+-    if self._cur_unwrapped_line.tokens:
+-      self._unwrapped_lines.append(self._cur_unwrapped_line)
+-      _MatchBrackets(self._cur_unwrapped_line)
+-      _AdjustSplitPenalty(self._cur_unwrapped_line)
+-    self._cur_unwrapped_line = unwrapped_line.UnwrappedLine(self._cur_depth)
+-
+-  # pylint: disable=invalid-name,missing-docstring
+-  def Visit_simple_stmt(self, node):
+-    # A 'simple_stmt' conveniently represents a non-compound Python statement,
+-    # i.e. a statement that does not contain other statements.
+-
+-    # When compound nodes have a single statement as their suite, the parser
+-    # can leave it in the tree directly without creating a suite. But we have
+-    # to increase depth in these cases as well. However, don't increase the
+-    # depth of we have a simple_stmt that's a comment node. This represents a
+-    # standalone comment and in the case of it coming directly after the
+-    # funcdef, it is a "top" comment for the whole function.
+-    # TODO(eliben): add more relevant compound statements here.
+-    single_stmt_suite = (node.parent and pytree_utils.NodeName(node.parent) in {
+-        'if_stmt', 'while_stmt', 'for_stmt', 'try_stmt', 'expect_clause',
+-        'with_stmt', 'funcdef', 'classdef'
+-    })
+-    is_comment_stmt = pytree_utils.NodeName(node.children[0]) == 'COMMENT'
+-    if single_stmt_suite and not is_comment_stmt:
+-      self._cur_depth += 1
+-    self._StartNewLine()
+-    self.DefaultNodeVisit(node)
+-    if single_stmt_suite and not is_comment_stmt:
+-      self._cur_depth -= 1
+-
+-  def _VisitCompoundStatement(self, node, substatement_names):
+-    """Helper for visiting compound statements.
++        """TODO: Implement this function"""
++        if self._current_line and self._current_line.tokens:
++            _MatchBrackets(self._current_line)
++            _AdjustSplitPenalty(self._current_line)
++            self._unwrapped_lines.append(self._current_line)
++        self._current_line = unwrapped_line.UnwrappedLine(self._depth)
++
++    def Visit_simple_stmt(self, node):
++        """TODO: Implement this function"""
++        self._StartNewLine()
++        self.DefaultNodeVisit(node)
++
++    def _VisitCompoundStatement(self, node, substatement_names):
++        """Helper for visiting compound statements.
+ 
+     Python compound statements serve as containers for other statements. Thus,
+     when we encounter a new compound statement we start a new unwrapped line.
+@@ -142,83 +120,98 @@ class PyTreeUnwrapper(pytree_visitor.PyTreeVisitor):
+       substatement_names: set of node names. A compound statement will be
+         recognized as a NAME node with a name in this set.
+     """
+-    for child in node.children:
+-      # A pytree is structured in such a way that a single 'if_stmt' node will
+-      # contain all the 'if', 'elif' and 'else' nodes as children (similar
+-      # structure applies to 'while' statements, 'try' blocks, etc). Therefore,
+-      # we visit all children here and create a new line before the requested
+-      # set of nodes.
+-      if (child.type == grammar_token.NAME and
+-          child.value in substatement_names):
++        """TODO: Implement this function"""
+         self._StartNewLine()
+-      self.Visit(child)
+-
+-  def Visit_if_stmt(self, node):  # pylint: disable=invalid-name
+-    self._VisitCompoundStatement(node, {'if', 'else', 'elif'})
+-
+-  def Visit_while_stmt(self, node):  # pylint: disable=invalid-name
+-    self._VisitCompoundStatement(node, {'while', 'else'})
+-
+-  def Visit_for_stmt(self, node):  # pylint: disable=invalid-name
+-    self._VisitCompoundStatement(node, {'for', 'else'})
+-
+-  def Visit_try_stmt(self, node):  # pylint: disable=invalid-name
+-    self._VisitCompoundStatement(node, {'try', 'except', 'else', 'finally'})
+-
+-  def Visit_except_clause(self, node):  # pylint: disable=invalid-name
+-    self._VisitCompoundStatement(node, {'except'})
++        for child in node.children:
++            if (isinstance(child, pytree.Leaf) and 
++                child.type == grammar_token.NAME and
++                child.value in substatement_names):
++                if self._current_line and self._current_line.tokens:
++                    self._StartNewLine()
++            self.Visit(child)
++
++    def Visit_if_stmt(self, node):
++        """TODO: Implement this function"""
++        self._VisitCompoundStatement(node, {'elif', 'else'})
++
++    def Visit_while_stmt(self, node):
++        """TODO: Implement this function"""
++        self._VisitCompoundStatement(node, {'else'})
++
++    def Visit_for_stmt(self, node):
++        """TODO: Implement this function"""
++        self._VisitCompoundStatement(node, {'else'})
++
++    def Visit_try_stmt(self, node):
++        """TODO: Implement this function"""
++        self._VisitCompoundStatement(node, {'except', 'else', 'finally'})
++
++    def Visit_except_clause(self, node):
++        """TODO: Implement this function"""
++        self._StartNewLine()
++        self.DefaultNodeVisit(node)
+ 
+-  def Visit_funcdef(self, node):  # pylint: disable=invalid-name
+-    self._VisitCompoundStatement(node, {'def'})
++    def Visit_funcdef(self, node):
++        """TODO: Implement this function"""
++        self._StartNewLine()
++        self.DefaultNodeVisit(node)
+ 
+-  def Visit_classdef(self, node):  # pylint: disable=invalid-name
+-    self._VisitCompoundStatement(node, {'class'})
++    def Visit_classdef(self, node):
++        """TODO: Implement this function"""
++        self._StartNewLine()
++        self.DefaultNodeVisit(node)
+ 
+-  def Visit_decorators(self, node):  # pylint: disable=invalid-name
+-    for child in node.children:
+-      self._StartNewLine()
+-      self.Visit(child)
++    def Visit_decorators(self, node):
++        """TODO: Implement this function"""
++        for child in node.children:
++            self._StartNewLine()
++            self.Visit(child)
+ 
+-  def Visit_decorated(self, node):  # pylint: disable=invalid-name
+-    for child in node.children:
+-      self._StartNewLine()
+-      self.Visit(child)
++    def Visit_decorated(self, node):
++        """TODO: Implement this function"""
++        self.DefaultNodeVisit(node)
+ 
+-  def Visit_with_stmt(self, node):  # pylint: disable=invalid-name
+-    self._VisitCompoundStatement(node, {'with'})
++    def Visit_with_stmt(self, node):
++        """TODO: Implement this function"""
++        self._StartNewLine()
++        self.DefaultNodeVisit(node)
+ 
+-  def Visit_suite(self, node):  # pylint: disable=invalid-name
+-    # A 'suite' starts a new indentation level in Python.
+-    self._cur_depth += 1
+-    self._StartNewLine()
+-    self.DefaultNodeVisit(node)
+-    self._cur_depth -= 1
++    def Visit_suite(self, node):
++        """TODO: Implement this function"""
++        self._depth += 1
++        self.DefaultNodeVisit(node)
++        self._depth -= 1
+ 
+-  def Visit_listmaker(self, node):  # pylint: disable=invalid-name
+-    _DetermineMustSplitAnnotation(node)
+-    self.DefaultNodeVisit(node)
++    def Visit_listmaker(self, node):
++        """TODO: Implement this function"""
++        _DetermineMustSplitAnnotation(node)
++        self.DefaultNodeVisit(node)
+ 
+-  def Visit_dictsetmaker(self, node):  # pylint: disable=invalid-name
+-    _DetermineMustSplitAnnotation(node)
+-    self.DefaultNodeVisit(node)
++    def Visit_dictsetmaker(self, node):
++        """TODO: Implement this function"""
++        _DetermineMustSplitAnnotation(node)
++        self.DefaultNodeVisit(node)
+ 
+-  def DefaultLeafVisit(self, leaf):
+-    """Default visitor for tree leaves.
++    def DefaultLeafVisit(self, leaf):
++        """Default visitor for tree leaves.
+ 
+     A tree leaf is always just gets appended to the current unwrapped line.
+ 
+     Arguments:
+       leaf: the leaf to visit.
+     """
+-    if leaf.type in _WHITESPACE_TOKENS:
+-      self._StartNewLine()
+-    elif leaf.type != grammar_token.COMMENT or leaf.value.strip():
+-      if leaf.value == ';':
+-        # Split up multiple statements on one line.
+-        self._StartNewLine()
+-      else:
+-        # Add non-whitespace tokens and comments that aren't empty.
+-        self._cur_unwrapped_line.AppendNode(leaf)
++        """TODO: Implement this function"""
++        if leaf.type in _WHITESPACE_TOKENS:
++            return
++        
++        if not self._current_line:
++            self._current_line = unwrapped_line.UnwrappedLine(self._depth)
++        
++        if leaf.lineno:
++            self._current_line.lineno = leaf.lineno
++            
++        token = unwrapped_line.UnwrappedToken(leaf)
++        self._current_line.AppendToken(token)
+ 
+ 
+ _BRACKET_MATCH = {')': '(', '}': '{', ']': '['}
