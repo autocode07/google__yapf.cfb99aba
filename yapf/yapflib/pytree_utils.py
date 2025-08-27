@@ -148,7 +148,7 @@ def InsertNodesAfter(new_nodes, target):
 
 
 def _InsertNodeAt(new_node, target, after=False):
-  """Underlying implementation for node insertion.
+    """Underlying implementation for node insertion.
 
   Arguments:
     new_node: a new node to insert (this node should not be in the tree).
@@ -162,25 +162,27 @@ def _InsertNodeAt(new_node, target, after=False):
   Raises:
     RuntimeError: if the tree is corrupted, or the insertion would corrupt it.
   """
-
-  # Protect against attempts to insert nodes which already belong to some tree.
-  if new_node.parent is not None:
-    raise RuntimeError('inserting node which already has a parent',
-                       (new_node, new_node.parent))
-
-  # The code here is based on pytree.Base.next_sibling
-  parent_of_target = target.parent
-  if parent_of_target is None:
-    raise RuntimeError('expected target node to have a parent', (target,))
-
-  for i, child in enumerate(parent_of_target.children):
-    if child is target:
-      insertion_index = i + 1 if after else i
-      parent_of_target.insert_child(insertion_index, new_node)
-      return
-
-  raise RuntimeError('unable to find insertion point for target node',
-                     (target,))
+    if target.parent is None:
+        raise RuntimeError("Cannot insert relative to a node without a parent")
+    
+    parent = target.parent
+    
+    try:
+        target_index = parent.children.index(target)
+    except ValueError:
+        raise RuntimeError("Target node not found in its parent's children")
+    
+    # Calculate insertion index
+    if after:
+        insert_index = target_index + 1
+    else:
+        insert_index = target_index
+    
+    # Insert the new node
+    parent.children.insert(insert_index, new_node)
+    
+    # Set the new node's parent
+    new_node.parent = parent
 
 # The following constant and functions implement a simple custom annotation
 # mechanism for pytree nodes. We attach new attributes to nodes. Each attribute
