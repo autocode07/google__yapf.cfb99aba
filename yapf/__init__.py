@@ -114,14 +114,14 @@ def main(argv):
         style_config=args.style,
         lines=lines,
         verify=args.verify))
-    return 0
+    return 2 if changed else 0
 
   FormatFiles(files, lines,
               style_config=args.style,
               in_place=args.in_place,
               print_diff=args.diff,
               verify=args.verify)
-  return 0
+  return 2 if changed else 0
 
 
 def FormatFiles(filenames, lines,
