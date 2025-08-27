@@ -393,6 +393,10 @@ class _ParenState(object):
     self.split_before_parameter = False
     self.num_line_splits = 0
 
-  def __repr__(self):
-    return '[indent::%d, last_space::%d, closing_scope_indent::%d]' % (
-        self.indent, self.last_space, self.closing_scope_indent)
+def __repr__(self):
+    return ('_ParenState(indent=%d, last_space=%d, closing_scope_indent=%d, '
+            'split_before_closing_bracket=%s, split_before_parameter=%s, '
+            'num_line_splits=%d)' % (
+                self.indent, self.last_space, self.closing_scope_indent,
+                self.split_before_closing_bracket, self.split_before_parameter,
+                self.num_line_splits))
