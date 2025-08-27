@@ -193,115 +193,41 @@ def _IsBinaryOperator(tok):
 
 
 def _SpaceRequiredBetween(left, right):
-  """Return True if a space is required between the left and right token."""
-  if left.is_continuation or right.is_continuation:
-    # The continuation node's value has all of the spaces it needs.
+    """Return True if a space is required between the left and right token."""
+    # No space after unary operators
+    if _IsUnaryOperator(left):
+        return False
+    
+    # No space before or after dots in attribute access
+    if left.value == '.' or right.value == '.':
+        return False
+    
+    # No space before opening brackets after names (function calls, indexing)
+    if left.is_name and right.value in '([':
+        return False
+    
+    # No space before closing brackets
+    if right.value in ')]}':
+        return False
+    
+    # No space after opening brackets
+    if left.value in '([{':
+        return False
+    
+    # No space before commas, semicolons, or colons
+    if right.value in ',:;':
+        return False
+    
+    # Binary operators need spaces around them
+    if _IsBinaryOperator(left) or _IsBinaryOperator(right):
+        return True
+    
+    # Space needed between keywords, names, numbers, strings
+    if (_IsIdNumberStringToken(left) and _IsIdNumberStringToken(right)):
+        return True
+    
+    # Default to no space for other cases
     return False
-  if right.name in pytree_utils.NONSEMANTIC_TOKENS:
-    # No space before a non-semantic token.
-    return False
-  if _IsIdNumberStringToken(left) and _IsIdNumberStringToken(right):
-    # Spaces between keyword, string, number, and identifier tokens.
-    return True
-  if right.value in ':,':
-    # We never want a space before a colon or comma.
-    return False
-  if left.value == ',' and right.value in ']})':
-    # Add a space between ending ',' and closing bracket if requested.
-    return style.Get('SPACE_BETWEEN_ENDING_COMMA_AND_CLOSING_BRACKET')
-  if left.value == ',':
-    # We want a space after a comma.
-    return True
-  if left.value == 'from' and right.value == '.':
-    # Space before the '.' in an import statement.
-    return True
-  if left.value == '.' and right.value == 'import':
-    # Space after the '.' in an import statement.
-    return True
-  if ((right.is_keyword or right.is_name) and
-      (left.is_keyword or left.is_name)):
-    # Don't merge two keywords/identifiers.
-    return True
-  if left.is_string and right.value not in '[)]}.':
-    # A string followed by something other than a subscript, closing bracket,
-    # or dot should have a space after it.
-    return True
-  if _IsBinaryOperator(left) and _IsUnaryOperator(right):
-    # Space between the binary opertor and the unary operator.
-    return True
-  if _IsUnaryOperator(left) and _IsUnaryOperator(right):
-    # No space between two unary operators.
-    return False
-  if _IsBinaryOperator(left) or _IsBinaryOperator(right):
-    # Enforce spaces around binary operators.
-    return True
-  if (_IsUnaryOperator(left) and left.value != 'not' and
-      (right.is_name or right.is_number or right.value == '(')):
-    # The previous token was a unary op. No space is desired between it and
-    # the current token.
-    return False
-  if (left.subtype == format_token.Subtype.SUBSCRIPT_COLON or
-      right.subtype == format_token.Subtype.SUBSCRIPT_COLON):
-    # A subscript shouldn't have spaces separating its colons.
-    return False
-  if (left.subtype == format_token.Subtype.DEFAULT_OR_NAMED_ASSIGN or
-      right.subtype == format_token.Subtype.DEFAULT_OR_NAMED_ASSIGN):
-    # A named argument or default parameter shouldn't have spaces around it.
-    return False
-  if left.subtype in {
-      format_token.Subtype.VARARGS_STAR, format_token.Subtype.KWARGS_STAR_STAR
-  }:
-    # Don't add a space after a vararg's star or a keyword's star-star.
-    return False
-  if left.value == '@':
-    # Decorators shouldn't be separated from the 'at' sign.
-    return False
-  if left.value == '.' or right.value == '.':
-    # Don't place spaces between dots.
-    return False
-  if ((left.value == '(' and right.value == ')') or
-      (left.value == '[' and right.value == ']') or
-      (left.value == '{' and right.value == '}')):
-    # Empty objects shouldn't be separted by spaces.
-    return False
-  if (left.value in pytree_utils.OPENING_BRACKETS and
-      right.value in pytree_utils.OPENING_BRACKETS):
-    # Nested objects' opening brackets shouldn't be separated.
-    return False
-  if (left.value in pytree_utils.CLOSING_BRACKETS and
-      right.value in pytree_utils.CLOSING_BRACKETS):
-    # Nested objects' closing brackets shouldn't be separated.
-    return False
-  if left.value in pytree_utils.CLOSING_BRACKETS and right.value in '([':
-    # A call, set, dictionary, or subscript that has a call or subscript after
-    # it shouldn't have a space between them.
-    return False
-  if (left.value in pytree_utils.OPENING_BRACKETS and
-      _IsIdNumberStringToken(right)):
-    # Don't separate the opening bracket from the first item.
-    return False
-  if left.is_name and right.value in '([':
-    # Don't separate a call or array access from the name.
-    return False
-  if right.value in pytree_utils.CLOSING_BRACKETS:
-    # Don't separate the closing bracket from the last item.
-    # FIXME(morbo): This might be too permissive.
-    return False
-  if left.value == 'print' and right.value == '(':
-    # Special support for the 'print' function.
-    return False
-  if left.value in pytree_utils.OPENING_BRACKETS and _IsUnaryOperator(right):
-    # Don't separate a unary operator from the opening bracket.
-    return False
-  if (left.value in pytree_utils.OPENING_BRACKETS and right.subtype in {
-      format_token.Subtype.VARARGS_STAR, format_token.Subtype.KWARGS_STAR_STAR
-  }):
-    # Don't separate a '*' or '**' from the opening bracket.
-    return False
-  if right.value == ';':
-    # Avoid spaces before a semicolon. (Why is there a semicolon?!)
-    return False
-  return True
 
 
 def _MustBreakBefore(prev_token, cur_token):
