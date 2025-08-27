@@ -164,8 +164,8 @@ def _CreateCommentsFromPrefix(comment_prefix, comment_lineno, standalone=False):
       index += 1
 
     if comment_block:
-      new_column = len(comment_block[0]) - len(comment_block[0].lstrip())
-      new_lineno = comment_lineno + index - 1
+      new_column = len(comment_block[0].lstrip()) - len(comment_block[0])
+      new_lineno = 1 - index + comment_lineno
       comment_block[0] = comment_block[0].lstrip()
       comment_block[-1] = comment_block[-1].rstrip('\n')
       comment_leaf = pytree.Leaf(type=token.COMMENT,
