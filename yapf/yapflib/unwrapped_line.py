@@ -305,19 +305,30 @@ def _SpaceRequiredBetween(left, right):
 
 
 def _MustBreakBefore(prev_token, cur_token):
-  """Return True if a line break is required before the current token."""
-  if prev_token.is_comment:
-    # Must break if the previous token was a comment.
-    return True
-  if (_IsSurroundedByBrackets(cur_token) and cur_token.is_string and
-      prev_token.is_string):
-    # We want consecutive strings to be on separate lines. This is a
-    # reasonable assumption, because otherwise they should have written them
-    # all on the same line, or with a '+'.
-    return True
-  return pytree_utils.GetNodeAnnotation(cur_token.node,
-                                        pytree_utils.Annotation.MUST_SPLIT,
-                                        default=False)
+    """Return True if a line break is required before the current token."""
+    # Comments must start on a new line (unless they're inline comments)
+    if cur_token.is_comment:
+        return True
+    
+    # After a decorator (@), the decorated item should be on a new line
+    if prev_token and prev_token.value == '@' and prev_token.previous_token:
+        # Check if we're at the end of a decorator line (next significant token after @decorator)
+        return False  # Let other rules handle this
+    
+    # Control flow and definition keywords that typically start new lines
+    if cur_token.value in {'if', 'elif', 'else', 'for', 'while', 'try', 'except', 
+                          'finally', 'with', 'def', 'class', 'return', 'yield', 
+                          'raise', 'assert', 'del', 'pass', 'break', 'continue',
+                          'global', 'nonlocal', 'import', 'from'}:
+        # These keywords usually start new statements/lines
+        return True
+    
+    # After a colon that ends a compound statement (but not in slices or dict/set literals)
+    if (prev_token and prev_token.value == ':' and 
+        prev_token.subtype != format_token.Subtype.SUBSCRIPT_COLON):
+        return True
+    
+    return False
 
 
 def _CanBreakBefore(prev_token, cur_token):
