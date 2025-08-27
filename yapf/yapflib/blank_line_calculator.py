@@ -51,7 +51,7 @@ def CalculateBlankLines(tree):
   blank_line_calculator.Visit(tree)
 
 
-class _BlankLineCalculator(pytree_visitor.PyTreeVisitor):
+class _BlankLineCalculator():
   """_BlankLineCalculator - see file-level docstring for a description."""
 
   def __init__(self):
