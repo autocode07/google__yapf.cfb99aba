@@ -267,22 +267,16 @@ def _AdjustSplitPenalty(uwline):
 
 
 def _DetermineMustSplitAnnotation(node):
-  """Enforce a split in the list if the list ends with a comma."""
-  if not (isinstance(node.children[-1], pytree.Leaf) and
-          node.children[-1].value == ','):
-    return
-  num_children = len(node.children)
-  index = 0
-  while index < num_children - 1:
-    child = node.children[index]
-    if isinstance(child, pytree.Leaf) and child.value == ',':
-      next_child = node.children[index + 1]
-      if pytree_utils.NodeName(next_child) == 'COMMENT':
-        index += 1
-        if index >= num_children:
-          break
-      _SetMustSplitOnFirstLeaf(node.children[index + 1])
-    index += 1
+    """Enforce a split in the list if the list ends with a comma."""
+    # Find the last non-whitespace child
+    for child in reversed(node.children):
+        if (hasattr(child, 'type') and 
+            child.type not in _WHITESPACE_TOKENS and
+            hasattr(child, 'value')):
+            # If the last significant token is a comma, enforce splitting
+            if child.value == ',':
+                _SetMustSplitOnFirstLeaf(node)
+            break
 
 
 def _SetMustSplitOnFirstLeaf(node):
