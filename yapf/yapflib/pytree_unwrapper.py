@@ -225,7 +225,7 @@ _BRACKET_MATCH = {')': '(', '}': '{', ']': '['}
 
 
 def _MatchBrackets(uwline):
-  """Visit the node and match the brackets.
+    """Visit the node and match the brackets.
 
   For every open bracket ('[', '{', or '('), find the associated closing bracket
   and "match" them up. I.e., save in the token a pointer to its associated open
@@ -234,15 +234,27 @@ def _MatchBrackets(uwline):
   Arguments:
     uwline: (UnwrappedLine) An unwrapped line.
   """
-  bracket_stack = []
-  for token in uwline.tokens:
-    if token.value in pytree_utils.OPENING_BRACKETS:
-      bracket_stack.append(token)
-    elif token.value in pytree_utils.CLOSING_BRACKETS:
-      assert _BRACKET_MATCH[token.value] == bracket_stack[-1].value
-      bracket_stack[-1].matching_bracket = token
-      token.matching_bracket = bracket_stack[-1]
-      bracket_stack.pop()
+    bracket_stack = []
+    
+    for token in uwline.tokens:
+        if token.value in pytree_utils.OPENING_BRACKETS:
+            # Push opening bracket onto stack
+            bracket_stack.append(token)
+        elif token.value in pytree_utils.CLOSING_BRACKETS:
+            # Pop matching opening bracket and create association
+            if bracket_stack:
+                opening_bracket = bracket_stack.pop()
+                # Set annotation on both tokens to point to each other
+                pytree_utils.SetNodeAnnotation(
+                    token.GetPytreeNode(),
+                    pytree_utils.Annotation.MATCHING_BRACKET,
+                    opening_bracket.GetPytreeNode()
+                )
+                pytree_utils.SetNodeAnnotation(
+                    opening_bracket.GetPytreeNode(),
+                    pytree_utils.Annotation.MATCHING_BRACKET,
+                    token.GetPytreeNode()
+                )
 
 
 def _AdjustSplitPenalty(uwline):
