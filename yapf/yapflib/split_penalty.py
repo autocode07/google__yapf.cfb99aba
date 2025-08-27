@@ -110,10 +110,6 @@ class _TreePenaltyAssigner(pytree_visitor.PyTreeVisitor):
                                    node.children[index + 2])
       index += 1
 
-  def Visit_dotted_name(self, node):  # pylint: disable=invalid-name
-    # dotted_name ::= NAME ('.' NAME)*
-    self._SetUnbreakableOnChildren(node, num_children=len(node.children))
-
   def Visit_dictsetmaker(self, node):  # pylint: disable=invalid-name
     # dictsetmaker ::= ( (test ':' test
     #                      (comp_for | (',' test ':' test)* [','])) |
@@ -207,11 +203,6 @@ class _TreePenaltyAssigner(pytree_visitor.PyTreeVisitor):
     self._SetStronglyConnected(*node.children)
     self.DefaultNodeVisit(node)
 
-  def Visit_comp_for(self, node):  # pylint: disable=invalid-name
-    # comp_for ::= 'for' exprlist 'in' testlist_safe [comp_iter]
-    self._SetStronglyConnected(*node.children[1:])
-    self.DefaultNodeVisit(node)
-
   def Visit_comp_if(self, node):  # pylint: disable=invalid-name
     # comp_if ::= 'if' old_test [comp_iter]
     pytree_utils.SetNodeAnnotation(node.children[0],
@@ -299,13 +290,6 @@ class _TreePenaltyAssigner(pytree_visitor.PyTreeVisitor):
     for node in nodes:
       self._RecAnnotate(node, pytree_utils.Annotation.SPLIT_PENALTY,
                         STRONGLY_CONNECTED)
-
-  def _SetUnbreakableOnChildren(self, node, num_children):
-    """Set an UNBREAKABLE penalty annotation on children of node."""
-    for child in node.children:
-      self.Visit(child)
-    for i in py3compat.range(1, num_children):
-      self._SetUnbreakable(node.children[i])
 
   def _SetExpressionPenalty(self, node, penalty):
     """Set an ARITHMETIC_EXPRESSION penalty annotation children nodes."""
