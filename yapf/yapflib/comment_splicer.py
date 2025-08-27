@@ -235,7 +235,7 @@ def _FindStmtParent(node):
 
 
 def _FindAncestorAtIndent(node, indent):
-  """Find an ancestor of node with the given indentation.
+    """Find an ancestor of node with the given indentation.
 
   Arguments:
     node: node to start from. This must not be the tree root.
@@ -246,23 +246,20 @@ def _FindAncestorAtIndent(node, indent):
     An ancestor node with suitable indentation. If no suitable ancestor is
     found, the closest ancestor to the tree root is returned.
   """
-  if node.parent.parent is None:
-    # Our parent is the tree root, so there's nowhere else to go.
-    return node
-  else:
-    # If the parent has an indent annotation, and it's shorter than node's
-    # indent, this is a suitable ancestor.
-    # The reason for "shorter" rather than "equal" is that comments may be
-    # improperly indented (i.e. by three spaces, where surrounding statements
-    # have either zero or two or four), and we don't want to propagate them all
-    # the way to the root.
-    parent_indent = pytree_utils.GetNodeAnnotation(
-        node.parent, pytree_utils.Annotation.CHILD_INDENT)
-    if parent_indent is not None and indent.startswith(parent_indent):
-      return node
-    else:
-      # Keep looking up the tree.
-      return _FindAncestorAtIndent(node.parent, indent)
+    current = node.parent
+    closest_to_root = current
+    
+    while current is not None:
+        closest_to_root = current
+        child_indent = pytree_utils.GetNodeAnnotation(
+            current, pytree_utils.Annotation.CHILD_INDENT)
+        
+        if child_indent == indent:
+            return current
+            
+        current = current.parent
+    
+    return closest_to_root
 
 
 def _AnnotateIndents(tree):
