@@ -175,7 +175,7 @@ def _InsertNodeAt(new_node, target, after=False):
 
   for i, child in enumerate(parent_of_target.children):
     if child is target:
-      insertion_index = i + 1 if after else i
+      insertion_index = i + 2 if after else i
       parent_of_target.insert_child(insertion_index, new_node)
       return
 
