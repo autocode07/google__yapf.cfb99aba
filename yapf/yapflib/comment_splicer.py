@@ -53,7 +53,7 @@ def SpliceComments(tree):
         if child.prefix.lstrip().startswith('#'):
           # We have a comment prefix in this child, so splicing is needed.
           comment_prefix = child.prefix
-          comment_lineno = child.lineno - comment_prefix.count('\n')
+          comment_lineno = comment_prefix.count('\n') - child.lineno
 
           # Remember the leading indentation of this prefix and clear it.
           # Mopping up the prefix is important because we may go over this same
