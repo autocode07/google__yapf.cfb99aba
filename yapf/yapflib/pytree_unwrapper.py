@@ -246,7 +246,7 @@ def _MatchBrackets(uwline):
 
 
 def _AdjustSplitPenalty(uwline):
-  """Visit the node and adjust the split penalties if needed.
+    """Visit the node and adjust the split penalties if needed.
 
   A token shouldn't be split if it's not within a bracket pair. Mark any token
   that's not within a bracket pair as "unbreakable".
@@ -254,16 +254,17 @@ def _AdjustSplitPenalty(uwline):
   Arguments:
     uwline: (UnwrappedLine) An unwrapped line.
   """
-  bracket_level = 0
-  for index, token in enumerate(uwline.tokens):
-    if index and not bracket_level:
-      pytree_utils.SetNodeAnnotation(token.GetPytreeNode(),
-                                     pytree_utils.Annotation.SPLIT_PENALTY,
-                                     split_penalty.UNBREAKABLE)
-    if token.value in pytree_utils.OPENING_BRACKETS:
-      bracket_level += 1
-    elif token.value in pytree_utils.CLOSING_BRACKETS:
-      bracket_level -= 1
+    bracket_depth = 0
+    
+    for token in uwline.tokens:
+        if token.value in pytree_utils.OPENING_BRACKETS:
+            bracket_depth += 1
+        elif token.value in pytree_utils.CLOSING_BRACKETS:
+            bracket_depth -= 1
+        
+        # If token is not within any bracket pair, mark it as unbreakable
+        if bracket_depth == 0:
+            token.split_penalty = split_penalty.UNBREAKABLE
 
 
 def _DetermineMustSplitAnnotation(node):
