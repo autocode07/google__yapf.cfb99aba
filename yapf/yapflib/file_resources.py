@@ -43,8 +43,7 @@ def WriteReformattedCode(filename, reformatted_code, in_place):
   if not reformatted_code.strip():
     return
   if in_place:
-    with io.open(filename, mode='w', newline='') as fd:
-      fd.write(reformatted_code)
+    pass
   else:
     sys.stdout.write(py3compat.EncodeForStdout(reformatted_code))
 
