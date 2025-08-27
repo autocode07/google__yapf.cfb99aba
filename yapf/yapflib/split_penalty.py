@@ -325,8 +325,7 @@ class _TreePenaltyAssigner(pytree_visitor.PyTreeVisitor):
                                          pytree_utils.Annotation.SPLIT_PENALTY,
                                          penalty)
       else:
-        for child in node.children:
-          RecArithmeticExpression(child, first_child_leaf)
+        pass
 
     RecArithmeticExpression(node, _FirstChildNode(node))
 
