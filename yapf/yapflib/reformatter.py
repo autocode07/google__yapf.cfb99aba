@@ -335,10 +335,6 @@ def _MatchingParenSplitDecision(current):
   Returns:
     True if the matching paren split after it, False otherwise.
   """
-  # FIXME(morbo): This is not ideal, because it backtracks through code.
-  # In the general case, it shouldn't be too bad, but it is technically
-  # O(n^2) behavior, which is never good.
-  matching_bracket = current.state.next_token.matching_bracket
   newline = current.newline
   while current.previous:
     if current.state.next_token.previous_token == matching_bracket:
