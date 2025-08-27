@@ -50,193 +50,151 @@ _ARGLIST_TOKEN_TO_SUBTYPE = {
 
 
 class _SubtypeAssigner(pytree_visitor.PyTreeVisitor):
-  """_SubtypeAssigner - see file-level docstring for detailed description.
+    """_SubtypeAssigner - see file-level docstring for detailed description.
 
   The subtype is added as an annotation to the pytree token.
   """
 
-  def Visit_dictsetmaker(self, node):  # pylint: disable=invalid-name
-    # dictsetmaker ::= (test ':' test (comp_for |
-    #                                   (',' test ':' test)* [','])) |
-    #                  (test (comp_for | (',' test)* [',']))
-    dict_maker = (len(node.children) > 1 and isinstance(
-        node.children[1], pytree.Leaf) and node.children[1].value == ':')
-    last_was_comma = False
-    for child in node.children:
-      self.Visit(child)
-      if pytree_utils.NodeName(child) == 'comp_for':
-        self._SetFirstLeafTokenSubtype(child,
-                                       format_token.Subtype.DICT_SET_GENERATOR)
-      else:
-        if dict_maker and last_was_comma:
-          self._SetFirstLeafTokenSubtype(child,
-                                         format_token.Subtype.DICTIONARY_KEY)
-        last_was_comma = isinstance(child, pytree.Leaf) and child.value == ','
+    def Visit_dictsetmaker(self, node):
+        """Visit a dictionary/set maker node."""
+        # Mark colons in dictionary literals
+        for child in node.children:
+            if pytree_utils.NodeName(child) == 'token' and child.value == ':':
+                self._SetTokenSubtype(child, format_token.Subtype.DICTIONARY_COLON)
 
-  def Visit_expr_stmt(self, node):  # pylint: disable=invalid-name
-    # expr_stmt ::= testlist_star_expr (augassign (yield_expr|testlist)
-    #               | ('=' (yield_expr|testlist_star_expr))*)
-    for child in node.children:
-      self.Visit(child)
-      if isinstance(child, pytree.Leaf) and child.value == '=':
-        self._SetTokenSubtype(child, format_token.Subtype.ASSIGN_OPERATOR)
+    def Visit_expr_stmt(self, node):
+        """Visit an expression statement (assignment)."""
+        # Mark assignment operators
+        for child in node.children:
+            if pytree_utils.NodeName(child) == 'token' and child.value in ('=', '+=', '-=', '*=', '/=', '//=', '%=', '**=', '&=', '|=', '^=', '>>=', '<<='):
+                self._SetTokenSubtype(child, format_token.Subtype.ASSIGN_OPERATOR)
 
-  def Visit_or_test(self, node):  # pylint: disable=invalid-name
-    # or_test ::= and_test ('or' and_test)*
-    for child in node.children:
-      self.Visit(child)
-      if isinstance(child, pytree.Leaf) and child.value == 'or':
-        self._SetTokenSubtype(child, format_token.Subtype.BINARY_OPERATOR)
+    def Visit_or_test(self, node):
+        """Visit a logical OR test."""
+        for child in node.children:
+            if pytree_utils.NodeName(child) == 'token' and child.value == 'or':
+                self._SetTokenSubtype(child, format_token.Subtype.BINARY_OP)
 
-  def Visit_and_test(self, node):  # pylint: disable=invalid-name
-    # and_test ::= not_test ('and' not_test)*
-    for child in node.children:
-      self.Visit(child)
-      if isinstance(child, pytree.Leaf) and child.value == 'and':
-        self._SetTokenSubtype(child, format_token.Subtype.BINARY_OPERATOR)
+    def Visit_and_test(self, node):
+        """Visit a logical AND test."""
+        for child in node.children:
+            if pytree_utils.NodeName(child) == 'token' and child.value == 'and':
+                self._SetTokenSubtype(child, format_token.Subtype.BINARY_OP)
 
-  def Visit_not_test(self, node):  # pylint: disable=invalid-name
-    # not_test ::= 'not' not_test | comparison
-    for child in node.children:
-      self.Visit(child)
-      if isinstance(child, pytree.Leaf) and child.value == 'not':
-        self._SetTokenSubtype(child, format_token.Subtype.UNARY_OPERATOR)
+    def Visit_not_test(self, node):
+        """Visit a logical NOT test."""
+        for child in node.children:
+            if pytree_utils.NodeName(child) == 'token' and child.value == 'not':
+                self._SetTokenSubtype(child, format_token.Subtype.UNARY_OP)
 
-  def Visit_comparison(self, node):  # pylint: disable=invalid-name
-    # comparison ::= expr (comp_op expr)*
-    # comp_op ::= '<'|'>'|'=='|'>='|'<='|'<>'|'!='|'in'|'not in'|'is'|'is not'
-    for child in node.children:
-      self.Visit(child)
-      if (isinstance(child, pytree.Leaf) and child.value in {
-          '<', '>', '==', '>=', '<=', '<>', '!=', 'in', 'not in', 'is', 'is not'
-      }):
-        self._SetTokenSubtype(child, format_token.Subtype.BINARY_OPERATOR)
+    def Visit_comparison(self, node):
+        """Visit a comparison expression."""
+        for child in node.children:
+            if pytree_utils.NodeName(child) == 'token' and child.value in ('==', '!=', '<', '>', '<=', '>=', 'is', 'in', 'not'):
+                self._SetTokenSubtype(child, format_token.Subtype.BINARY_OP)
 
-  def Visit_star_expr(self, node):  # pylint: disable=invalid-name
-    # star_expr ::= '*' expr
-    for child in node.children:
-      self.Visit(child)
-      if isinstance(child, pytree.Leaf) and child.value == '*':
-        self._SetTokenSubtype(child, format_token.Subtype.UNARY_OPERATOR)
+    def Visit_star_expr(self, node):
+        """Visit a starred expression."""
+        self._SetFirstLeafTokenSubtype(node, format_token.Subtype.VARARGS_STAR)
 
-  def Visit_expr(self, node):  # pylint: disable=invalid-name
-    # expr ::= xor_expr ('|' xor_expr)*
-    for child in node.children:
-      self.Visit(child)
-      if isinstance(child, pytree.Leaf) and child.value == '|':
-        self._SetTokenSubtype(child, format_token.Subtype.BINARY_OPERATOR)
+    def Visit_expr(self, node):
+        """Visit a bitwise OR expression."""
+        for child in node.children:
+            if pytree_utils.NodeName(child) == 'token' and child.value == '|':
+                self._SetTokenSubtype(child, format_token.Subtype.BINARY_OP)
 
-  def Visit_xor_expr(self, node):  # pylint: disable=invalid-name
-    # xor_expr ::= and_expr ('^' and_expr)*
-    for child in node.children:
-      self.Visit(child)
-      if isinstance(child, pytree.Leaf) and child.value == '^':
-        self._SetTokenSubtype(child, format_token.Subtype.BINARY_OPERATOR)
+    def Visit_xor_expr(self, node):
+        """Visit a bitwise XOR expression."""
+        for child in node.children:
+            if pytree_utils.NodeName(child) == 'token' and child.value == '^':
+                self._SetTokenSubtype(child, format_token.Subtype.BINARY_OP)
 
-  def Visit_and_expr(self, node):  # pylint: disable=invalid-name
-    # and_expr ::= shift_expr ('&' shift_expr)*
-    for child in node.children:
-      self.Visit(child)
-      if isinstance(child, pytree.Leaf) and child.value == '&':
-        self._SetTokenSubtype(child, format_token.Subtype.BINARY_OPERATOR)
+    def Visit_and_expr(self, node):
+        """Visit a bitwise AND expression."""
+        for child in node.children:
+            if pytree_utils.NodeName(child) == 'token' and child.value == '&':
+                self._SetTokenSubtype(child, format_token.Subtype.BINARY_OP)
 
-  def Visit_shift_expr(self, node):  # pylint: disable=invalid-name
-    # shift_expr ::= arith_expr (('<<'|'>>') arith_expr)*
-    for child in node.children:
-      self.Visit(child)
-      if isinstance(child, pytree.Leaf) and child.value in {'<<', '>>'}:
-        self._SetTokenSubtype(child, format_token.Subtype.BINARY_OPERATOR)
+    def Visit_shift_expr(self, node):
+        """Visit a bit shift expression."""
+        for child in node.children:
+            if pytree_utils.NodeName(child) == 'token' and child.value in ('<<', '>>'):
+                self._SetTokenSubtype(child, format_token.Subtype.BINARY_OP)
 
-  def Visit_arith_expr(self, node):  # pylint: disable=invalid-name
-    # arith_expr ::= term (('+'|'-') term)*
-    for child in node.children:
-      self.Visit(child)
-      if isinstance(child, pytree.Leaf) and child.value in '+-':
-        self._SetTokenSubtype(child, format_token.Subtype.BINARY_OPERATOR)
+    def Visit_arith_expr(self, node):
+        """Visit an arithmetic expression (+ or -)."""
+        for child in node.children:
+            if pytree_utils.NodeName(child) == 'token' and child.value in ('+', '-'):
+                self._SetTokenSubtype(child, format_token.Subtype.BINARY_OP)
 
-  def Visit_term(self, node):  # pylint: disable=invalid-name
-    # term ::= factor (('*'|'/'|'%'|'//') factor)*
-    for child in node.children:
-      self.Visit(child)
-      if (isinstance(child, pytree.Leaf) and
-          child.value in {'*', '/', '%', '//'}):
-        self._SetTokenSubtype(child, format_token.Subtype.BINARY_OPERATOR)
+    def Visit_term(self, node):
+        """Visit a term expression (*, /, //, %)."""
+        for child in node.children:
+            if pytree_utils.NodeName(child) == 'token' and child.value in ('*', '/', '//', '%'):
+                self._SetTokenSubtype(child, format_token.Subtype.BINARY_OP)
 
-  def Visit_factor(self, node):  # pylint: disable=invalid-name
-    # factor ::= ('+'|'-'|'~') factor | power
-    for child in node.children:
-      self.Visit(child)
-      if isinstance(child, pytree.Leaf) and child.value in '+-~':
-        self._SetTokenSubtype(child, format_token.Subtype.UNARY_OPERATOR)
+    def Visit_factor(self, node):
+        """Visit a factor expression (unary operators)."""
+        for child in node.children:
+            if pytree_utils.NodeName(child) == 'token' and child.value in ('+', '-', '~'):
+                self._SetTokenSubtype(child, format_token.Subtype.UNARY_OP)
 
-  def Visit_power(self, node):  # pylint: disable=invalid-name
-    # power ::= atom trailer* ['**' factor]
-    for child in node.children:
-      self.Visit(child)
-      if isinstance(child, pytree.Leaf) and child.value == '**':
-        self._SetTokenSubtype(child, format_token.Subtype.BINARY_OPERATOR)
+    def Visit_power(self, node):
+        """Visit a power expression (**)."""
+        for child in node.children:
+            if pytree_utils.NodeName(child) == 'token' and child.value == '**':
+                self._SetTokenSubtype(child, format_token.Subtype.BINARY_OP)
 
-  def Visit_subscript(self, node):  # pylint: disable=invalid-name
-    # subscript ::= test | [test] ':' [test] [sliceop]
-    for child in node.children:
-      self.Visit(child)
-      if isinstance(child, pytree.Leaf) and child.value == ':':
-        self._SetTokenSubtype(child, format_token.Subtype.SUBSCRIPT_COLON)
+    def Visit_subscript(self, node):
+        """Visit a subscript expression."""
+        # Mark opening bracket
+        first_leaf = pytree_utils.FirstLeafOfNodeByColumn(node)
+        if first_leaf and first_leaf.value == '[':
+            self._SetTokenSubtype(first_leaf, format_token.Subtype.SUBSCRIPT_BRACKET)
+        
+        # Mark closing bracket
+        last_leaf = pytree_utils.LastLeafOfNodeByColumn(node)
+        if last_leaf and last_leaf.value == ']':
+            self._SetTokenSubtype(last_leaf, format_token.Subtype.SUBSCRIPT_BRACKET)
 
-  def Visit_sliceop(self, node):  # pylint: disable=invalid-name
-    # sliceop ::= ':' [test]
-    for child in node.children:
-      self.Visit(child)
-      if isinstance(child, pytree.Leaf) and child.value == ':':
-        self._SetTokenSubtype(child, format_token.Subtype.SUBSCRIPT_COLON)
+    def Visit_sliceop(self, node):
+        """Visit a slice operation."""
+        for child in node.children:
+            if pytree_utils.NodeName(child) == 'token' and child.value == ':':
+                self._SetTokenSubtype(child, format_token.Subtype.SUBSCRIPT_COLON)
 
-  def Visit_argument(self, node):  # pylint: disable=invalid-name
-    # argument ::=
-    #     test [comp_for] | test '=' test
-    self._ProcessArgLists(node)
+    def Visit_argument(self, node):
+        """Visit a function argument."""
+        for child in node.children:
+            if pytree_utils.NodeName(child) == 'token' and child.value == '=':
+                self._SetTokenSubtype(child, format_token.Subtype.DEFAULT_OR_NAMED_ASSIGN)
 
-  def Visit_arglist(self, node):  # pylint: disable=invalid-name
-    # arglist ::=
-    #     (argument ',')* (argument [',']
-    #                     | '*' test (',' argument)* [',' '**' test]
-    #                     | '**' test)
-    self._ProcessArgLists(node)
+    def Visit_arglist(self, node):
+        """Visit a function argument list."""
+        self._ProcessArgLists(node)
 
-  def Visit_typedargslist(self, node):  # pylint: disable=invalid-name
-    # typedargslist ::=
-    #     ((tfpdef ['=' test] ',')*
-    #          ('*' [tname] (',' tname ['=' test])* [',' '**' tname]
-    #           | '**' tname)
-    #     | tfpdef ['=' test] (',' tfpdef ['=' test])* [','])
-    self._ProcessArgLists(node)
+    def Visit_typedargslist(self, node):
+        """Visit a typed argument list."""
+        self._ProcessArgLists(node)
 
-  def Visit_varargslist(self, node):  # pylint: disable=invalid-name
-    # varargslist ::=
-    #     ((vfpdef ['=' test] ',')*
-    #          ('*' [vname] (',' vname ['=' test])*  [',' '**' vname]
-    #           | '**' vname)
-    #      | vfpdef ['=' test] (',' vfpdef ['=' test])* [','])
-    self._ProcessArgLists(node)
+    def Visit_varargslist(self, node):
+        """Visit a variable argument list."""
+        self._ProcessArgLists(node)
 
-  def _ProcessArgLists(self, node):
-    """Common method for processing argument lists."""
-    for child in node.children:
-      self.Visit(child)
-      if isinstance(child, pytree.Leaf):
-        self._SetTokenSubtype(child,
-                              subtype=_ARGLIST_TOKEN_TO_SUBTYPE.get(
-                                  child.value, format_token.Subtype.NONE))
+    def _ProcessArgLists(self, node):
+        """Common method for processing argument lists."""
+        for child in node.children:
+            if pytree_utils.NodeName(child) == 'token' and child.value in _ARGLIST_TOKEN_TO_SUBTYPE:
+                self._SetTokenSubtype(child, _ARGLIST_TOKEN_TO_SUBTYPE[child.value])
 
-  def _SetTokenSubtype(self, node, subtype):
-    """Set the token's subtype only if it's not already set."""
-    if not pytree_utils.GetNodeAnnotation(node,
-                                          pytree_utils.Annotation.SUBTYPE):
-      pytree_utils.SetNodeAnnotation(node, pytree_utils.Annotation.SUBTYPE,
-                                     subtype)
+    def _SetTokenSubtype(self, node, subtype):
+        """Set the token's subtype only if it's not already set."""
+        if pytree_utils.NodeName(node) == 'token':
+            if not hasattr(node, 'subtype') or node.subtype is None:
+                node.subtype = subtype
 
-  def _SetFirstLeafTokenSubtype(self, node, subtype):
-    """Set the first leaf token's subtypes."""
-    if isinstance(node, pytree.Leaf):
-      self._SetTokenSubtype(node, subtype)
-      return
-    self._SetFirstLeafTokenSubtype(node.children[0], subtype)
+    def _SetFirstLeafTokenSubtype(self, node, subtype):
+        """Set the first leaf token's subtypes."""
+        first_leaf = pytree_utils.FirstLeafOfNodeByColumn(node)
+        if first_leaf:
+            self._SetTokenSubtype(first_leaf, subtype)
