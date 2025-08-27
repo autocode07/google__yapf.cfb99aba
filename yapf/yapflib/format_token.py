@@ -170,17 +170,6 @@ class FormatToken(object):
                                           default=0)
 
   @property
-  def newlines(self):
-    """The number of newlines needed before this token."""
-    return pytree_utils.GetNodeAnnotation(self._node,
-                                          pytree_utils.Annotation.NEWLINES)
-
-  @property
-  def column(self):
-    """The original column number of the node in the source."""
-    return self._node.column
-
-  @property
   def lineno(self):
     """The original line number of the node in the source."""
     return self._node.lineno
@@ -218,20 +207,12 @@ class FormatToken(object):
     return keyword.iskeyword(self.value)
 
   @property
-  def is_name(self):
-    return self._node.type == token.NAME and not self.is_keyword
-
-  @property
   def is_operator(self):
     return self._node.value in {'+', '-', '*', '/', '//', '**'}
 
   @property
   def is_number(self):
     return self._node.type == token.NUMBER
-
-  @property
-  def is_string(self):
-    return self._node.type == token.STRING
 
   @property
   def is_docstring(self):
