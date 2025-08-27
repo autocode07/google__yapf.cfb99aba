@@ -283,8 +283,6 @@ def _AnnotateIndents(tree):
                                    '')
   for child in tree.children:
     if child.type == token.INDENT:
-      child_indent = pytree_utils.GetNodeAnnotation(
-          tree, pytree_utils.Annotation.CHILD_INDENT)
       if child_indent is not None and child_indent != child.value:
         raise RuntimeError('inconsistent indentation for child', (tree, child))
       pytree_utils.SetNodeAnnotation(tree, pytree_utils.Annotation.CHILD_INDENT,
