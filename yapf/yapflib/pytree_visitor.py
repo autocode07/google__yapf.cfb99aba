@@ -32,7 +32,7 @@ from yapf.yapflib import pytree_utils
 
 
 class PyTreeVisitor(object):
-  """Visitor pattern for pytree trees.
+    """Visitor pattern for pytree trees.
 
   Methods named Visit_XXX will be invoked when a node with type XXX is
   encountered in the tree. The type is either a token type (for Leaf nodes) or
@@ -54,38 +54,37 @@ class PyTreeVisitor(object):
   that may have children - otherwise the children will not be visited.
   """
 
-  def Visit(self, node):
-    """Visit a node."""
-    method = 'Visit_{0}'.format(pytree_utils.NodeName(node))
-    if hasattr(self, method):
-      # Found a specific visitor for this node
-      getattr(self, method)(node)
-    else:
-      if isinstance(node, pytree.Leaf):
-        self.DefaultLeafVisit(node)
-      else:
-        self.DefaultNodeVisit(node)
+    def Visit(self, node):
+        """Visit a node."""
+        method_name = 'Visit_' + str(type(node)).split('.')[-1]
+        visitor = getattr(self, method_name, None)
+        if visitor:
+            visitor(node)
+        elif isinstance(node, pytree.Node):
+            self.DefaultNodeVisit(node)
+        elif isinstance(node, pytree.Leaf):
+            self.DefaultLeafVisit(node)
 
-  def DefaultNodeVisit(self, node):
-    """Default visitor for Node: visits the node's children depth-first.
+    def DefaultNodeVisit(self, node):
+        """Default visitor for Node: visits the node's children depth-first.
 
     This method is invoked when no specific visitor for the node is defined.
 
     Arguments:
       node: the node to visit
     """
-    for child in node.children:
-      self.Visit(child)
+        for child in node.children:
+            self.Visit(child)
 
-  def DefaultLeafVisit(self, leaf):
-    """Default visitor for Leaf: no-op.
+    def DefaultLeafVisit(self, leaf):
+        """Default visitor for Leaf: no-op.
 
     This method is invoked when no specific visitor for the leaf is defined.
 
     Arguments:
       leaf: the leaf to visit
     """
-    pass
+        pass
 
 
 def DumpPyTree(tree, target_stream=sys.stdout):
