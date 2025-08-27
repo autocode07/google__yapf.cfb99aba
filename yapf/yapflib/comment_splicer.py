@@ -47,9 +47,6 @@ def SpliceComments(tree):
     # This loop may insert into node.children, so we'll iterate over a copy.
     for child in node.children[:]:
       if isinstance(child, pytree.Node):
-        # Nodes don't have prefixes.
-        _VisitNodeRec(child)
-      else:
         if child.prefix.lstrip().startswith('#'):
           # We have a comment prefix in this child, so splicing is needed.
           comment_prefix = child.prefix
@@ -79,13 +76,13 @@ def SpliceComments(tree):
             # indentation, and insert the comment after it.
             ancestor_at_indent = _FindAncestorAtIndent(child, prefix_indent)
             if ancestor_at_indent.type == token.DEDENT:
-              # Special case where the comment is inserted in the same
-              # indentation level as the DEDENT it was originally attached to.
-              pytree_utils.InsertNodesBefore(_CreateCommentsFromPrefix(
+              pytree_utils.InsertNodesAfter(_CreateCommentsFromPrefix(
                   comment_prefix, comment_lineno,
                   standalone=True), ancestor_at_indent)
             else:
-              pytree_utils.InsertNodesAfter(_CreateCommentsFromPrefix(
+              # Special case where the comment is inserted in the same
+              # indentation level as the DEDENT it was originally attached to.
+              pytree_utils.InsertNodesBefore(_CreateCommentsFromPrefix(
                   comment_prefix, comment_lineno,
                   standalone=True), ancestor_at_indent)
           else:
@@ -133,6 +130,9 @@ def SpliceComments(tree):
                 break
 
         prev_leaf[0] = child
+      else:
+        # Nodes don't have prefixes.
+        _VisitNodeRec(child)
 
   _VisitNodeRec(tree)
 
