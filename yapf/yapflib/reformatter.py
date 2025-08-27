@@ -373,7 +373,7 @@ TWO_BLANK_LINES = 3
 
 
 def _CalculateNumberOfNewlines(first_token, indent_depth, prev_uwline):
-  """Calculate the number of newlines we need to add.
+    """Calculate the number of newlines we need to add.
 
   Arguments:
     first_token: (format_token.FormatToken) The first token in the unwrapped
@@ -385,67 +385,33 @@ def _CalculateNumberOfNewlines(first_token, indent_depth, prev_uwline):
   Returns:
     The number of newlines needed before the first token.
   """
-  # TODO(morbo): Special handling for imports.
-  # TODO(morbo): Create a knob that can tune these.
-  if prev_uwline is None:
-    # The first line in the file. Don't add blank lines.
-    # FIXME(morbo): Is this correct?
-    if first_token.newlines is not None:
-      pytree_utils.SetNodeAnnotation(first_token.GetPytreeNode(),
-                                     pytree_utils.Annotation.NEWLINES, None)
-    return 0
-
-  if first_token.is_docstring:
-    # The docstring shouldn't have a newline before it.
-    # TODO(morbo): Add a knob to adjust this.
-    return NO_BLANK_LINES
-
-  prev_last_token = prev_uwline.last
-  if prev_last_token.is_docstring:
-    if not indent_depth and first_token.value in {'class', 'def'}:
-      # Separate a class or function from the module-level docstring with two
-      # blank lines.
-      return TWO_BLANK_LINES
-    if _NoBlankLinesBeforeCurrentToken(prev_last_token.value, first_token,
-                                       prev_last_token):
-      return NO_BLANK_LINES
-    else:
-      return ONE_BLANK_LINE
-
-  if first_token.value in {'class', 'def'}:
-    # TODO(morbo): This can go once the blank line calculator is more
-    # sophisticated.
-    if not indent_depth:
-      # This is a top-level class or function.
-      is_inline_comment = prev_last_token.whitespace_prefix.count('\n') == 0
-      if prev_last_token.is_comment and not is_inline_comment:
-        # This token follows a non-inline comment.
-        if _NoBlankLinesBeforeCurrentToken(prev_last_token.value, first_token,
-                                           prev_last_token):
-          # Assume that the comment is "attached" to the current line.
-          # Therefore, we want two blank lines before the comment.
-          prev_last_token.AdjustNewlinesBefore(TWO_BLANK_LINES)
-          if first_token.newlines is not None:
-            pytree_utils.SetNodeAnnotation(first_token.GetPytreeNode(),
-                                           pytree_utils.Annotation.NEWLINES,
-                                           None)
-          return NO_BLANK_LINES
-    elif prev_uwline.first.value in {'class', 'def'}:
-      if not style.Get('BLANK_LINE_BEFORE_NESTED_CLASS_OR_DEF'):
-        pytree_utils.SetNodeAnnotation(first_token.node,
-                                       pytree_utils.Annotation.NEWLINES, None)
+    if not prev_uwline:
         return NO_BLANK_LINES
 
-  # Calculate how many newlines were between the original lines. We want to
-  # retain that formatting if it doesn't violate one of the style guide rules.
-  if first_token.is_comment:
-    first_token_lineno = first_token.lineno - first_token.value.count('\n')
-  else:
-    first_token_lineno = first_token.lineno
+    # Get the last token from the previous line
+    prev_token = prev_uwline.last
 
-  if first_token_lineno - prev_last_token.lineno > 1:
-    return ONE_BLANK_LINE
-  else:
+    # If the previous token is a docstring or comment, check spacing
+    if prev_token.is_string or prev_token.is_comment:
+        if _NoBlankLinesBeforeCurrentToken(prev_token.value, first_token, prev_token):
+            return NO_BLANK_LINES
+
+    # For top-level constructs (indent_depth == 0), we typically want blank lines
+    if indent_depth == 0:
+        # Check if current token starts a class or function definition
+        if first_token.value in ('class', 'def'):
+            # Two blank lines before classes and functions at module level
+            return TWO_BLANK_LINES
+        # Check if previous line was a class or function at module level
+        elif (prev_uwline.depth == 0 and prev_uwline.first and 
+              prev_uwline.first.value in ('class', 'def')):
+            return TWO_BLANK_LINES
+
+    # For nested constructs, typically one blank line or none
+    if first_token.value in ('class', 'def') and indent_depth > 0:
+        return ONE_BLANK_LINE
+
+    # Default case: no blank lines
     return NO_BLANK_LINES
 
 
