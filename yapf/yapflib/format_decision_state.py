@@ -292,7 +292,7 @@ class FormatDecisionState(object):
 
     return top_of_stack.indent
 
-  def _MoveStateToNextToken(self):
+def _MoveStateToNextToken(self):
     """Calculate format decision state information and move onto the next token.
 
     Before moving onto the next token, we first calculate the format decision
@@ -326,10 +326,10 @@ class FormatDecisionState(object):
 
     is_multiline_string = current.is_string and '\n' in current.value
     if is_multiline_string:
+      self.column += len(current.value)
+    else:
       # This is a multiline string. Only look at the first line.
       self.column += len(current.value.split('\n')[0])
-    else:
-      self.column += len(current.value)
 
     self.next_token = self.next_token.next_token
 
