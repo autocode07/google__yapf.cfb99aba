@@ -273,7 +273,7 @@ def _AnalyzeSolutionSpace(initial_state, dry_run=False):
 
 
 def _AddNextStateToQueue(penalty, previous_node, newline, count, p_queue):
-  """Add the following state to the analysis queue.
+    """Add the following state to the analysis queue.
 
   Assume the current state is 'previous_node' and has been reached with a
   penalty of 'penalty'. Insert a line break if 'newline' is True.
@@ -289,21 +289,14 @@ def _AddNextStateToQueue(penalty, previous_node, newline, count, p_queue):
   Returns:
     The updated number of elements in the queue.
   """
-  if newline and not previous_node.state.CanSplit():
-    # Don't add a newline if the token cannot be split.
-    return count
-  if not newline and previous_node.state.MustSplit():
-    # Don't add a token we must split but where we aren't splitting.
-    return count
-
-  if previous_node.state.next_token.value in pytree_utils.CLOSING_BRACKETS:
-    if _MatchingParenSplitDecision(previous_node) != newline:
-      penalty += style.Get('SPLIT_PENALTY_MATCHING_BRACKET')
-
-  node = _StateNode(previous_node.state, newline, previous_node)
-  penalty += node.state.AddTokenToState(newline=newline, dry_run=True)
-  heapq.heappush(p_queue, _QueueItem(_OrderedPenalty(penalty, count), node))
-  return count + 1
+    new_state = previous_node.state.Clone()
+    new_penalty = penalty + new_state.AddTokenToState(newline=newline, dry_run=True)
+    
+    new_node = _StateNode(new_state, newline, previous_node)
+    queue_item = _QueueItem(_OrderedPenalty(new_penalty, count), new_node)
+    heapq.heappush(p_queue, queue_item)
+    
+    return count + 1
 
 
 def _ReconstructPath(initial_state, current):
