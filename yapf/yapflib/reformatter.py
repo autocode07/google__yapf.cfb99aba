@@ -395,22 +395,12 @@ def _CalculateNumberOfNewlines(first_token, indent_depth, prev_uwline):
                                      pytree_utils.Annotation.NEWLINES, None)
     return 0
 
-  if first_token.is_docstring:
-    # The docstring shouldn't have a newline before it.
-    # TODO(morbo): Add a knob to adjust this.
-    return NO_BLANK_LINES
-
   prev_last_token = prev_uwline.last
   if prev_last_token.is_docstring:
     if not indent_depth and first_token.value in {'class', 'def'}:
       # Separate a class or function from the module-level docstring with two
       # blank lines.
       return TWO_BLANK_LINES
-    if _NoBlankLinesBeforeCurrentToken(prev_last_token.value, first_token,
-                                       prev_last_token):
-      return NO_BLANK_LINES
-    else:
-      return ONE_BLANK_LINE
 
   if first_token.value in {'class', 'def'}:
     # TODO(morbo): This can go once the blank line calculator is more
@@ -418,18 +408,6 @@ def _CalculateNumberOfNewlines(first_token, indent_depth, prev_uwline):
     if not indent_depth:
       # This is a top-level class or function.
       is_inline_comment = prev_last_token.whitespace_prefix.count('\n') == 0
-      if prev_last_token.is_comment and not is_inline_comment:
-        # This token follows a non-inline comment.
-        if _NoBlankLinesBeforeCurrentToken(prev_last_token.value, first_token,
-                                           prev_last_token):
-          # Assume that the comment is "attached" to the current line.
-          # Therefore, we want two blank lines before the comment.
-          prev_last_token.AdjustNewlinesBefore(TWO_BLANK_LINES)
-          if first_token.newlines is not None:
-            pytree_utils.SetNodeAnnotation(first_token.GetPytreeNode(),
-                                           pytree_utils.Annotation.NEWLINES,
-                                           None)
-          return NO_BLANK_LINES
     elif prev_uwline.first.value in {'class', 'def'}:
       if not style.Get('BLANK_LINE_BEFORE_NESTED_CLASS_OR_DEF'):
         pytree_utils.SetNodeAnnotation(first_token.node,
