@@ -140,26 +140,11 @@ class _SubtypeAssigner(pytree_visitor.PyTreeVisitor):
       if isinstance(child, pytree.Leaf) and child.value == '&':
         self._SetTokenSubtype(child, format_token.Subtype.BINARY_OPERATOR)
 
-  def Visit_shift_expr(self, node):  # pylint: disable=invalid-name
-    # shift_expr ::= arith_expr (('<<'|'>>') arith_expr)*
-    for child in node.children:
-      self.Visit(child)
-      if isinstance(child, pytree.Leaf) and child.value in {'<<', '>>'}:
-        self._SetTokenSubtype(child, format_token.Subtype.BINARY_OPERATOR)
-
   def Visit_arith_expr(self, node):  # pylint: disable=invalid-name
     # arith_expr ::= term (('+'|'-') term)*
     for child in node.children:
       self.Visit(child)
       if isinstance(child, pytree.Leaf) and child.value in '+-':
-        self._SetTokenSubtype(child, format_token.Subtype.BINARY_OPERATOR)
-
-  def Visit_term(self, node):  # pylint: disable=invalid-name
-    # term ::= factor (('*'|'/'|'%'|'//') factor)*
-    for child in node.children:
-      self.Visit(child)
-      if (isinstance(child, pytree.Leaf) and
-          child.value in {'*', '/', '%', '//'}):
         self._SetTokenSubtype(child, format_token.Subtype.BINARY_OPERATOR)
 
   def Visit_factor(self, node):  # pylint: disable=invalid-name
@@ -210,14 +195,6 @@ class _SubtypeAssigner(pytree_visitor.PyTreeVisitor):
     #     | tfpdef ['=' test] (',' tfpdef ['=' test])* [','])
     self._ProcessArgLists(node)
 
-  def Visit_varargslist(self, node):  # pylint: disable=invalid-name
-    # varargslist ::=
-    #     ((vfpdef ['=' test] ',')*
-    #          ('*' [vname] (',' vname ['=' test])*  [',' '**' vname]
-    #           | '**' vname)
-    #      | vfpdef ['=' test] (',' vfpdef ['=' test])* [','])
-    self._ProcessArgLists(node)
-
   def _ProcessArgLists(self, node):
     """Common method for processing argument lists."""
     for child in node.children:
@@ -226,13 +203,6 @@ class _SubtypeAssigner(pytree_visitor.PyTreeVisitor):
         self._SetTokenSubtype(child,
                               subtype=_ARGLIST_TOKEN_TO_SUBTYPE.get(
                                   child.value, format_token.Subtype.NONE))
-
-  def _SetTokenSubtype(self, node, subtype):
-    """Set the token's subtype only if it's not already set."""
-    if not pytree_utils.GetNodeAnnotation(node,
-                                          pytree_utils.Annotation.SUBTYPE):
-      pytree_utils.SetNodeAnnotation(node, pytree_utils.Annotation.SUBTYPE,
-                                     subtype)
 
   def _SetFirstLeafTokenSubtype(self, node, subtype):
     """Set the first leaf token's subtypes."""
