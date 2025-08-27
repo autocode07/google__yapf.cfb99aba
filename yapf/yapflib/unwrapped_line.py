@@ -87,17 +87,6 @@ class UnwrappedLine(object):
       prev_length = token.total_length
       prev_token = token
 
-  ############################################################################
-  # Token Access and Manipulation Methods                                    #
-  ############################################################################
-
-  def AppendToken(self, token):
-    """Append a new FormatToken to the tokens contained in this line."""
-    if self._tokens:
-      token.previous_token = self.last
-      self.last.next_token = token
-    self._tokens.append(token)
-
   def AppendNode(self, node):
     """Convenience method to append a pytree node directly.
 
@@ -113,11 +102,6 @@ class UnwrappedLine(object):
   def first(self):
     """Returns the first non-whitespace token."""
     return self._tokens[0]
-
-  @property
-  def last(self):
-    """Returns the last non-whitespace token."""
-    return self._tokens[-1]
 
   ############################################################################
   # Token -> String Methods                                                  #
@@ -142,29 +126,11 @@ class UnwrappedLine(object):
     tokens_str = ' '.join(tok.value for tok in self._tokens)
     return indent + tokens_str
 
-  def __str__(self):
-    return self.AsCode()
-
   def __repr__(self):
     tokens_repr = ','.join(['{0}({1!r})'.format(tok.name, tok.value)
                             for tok in self._tokens])
     return 'UnwrappedLine(depth={0}, tokens=[{1}])'.format(self.depth,
                                                            tokens_repr)
-
-  ############################################################################
-  # Properties                                                               #
-  ############################################################################
-
-  @property
-  def tokens(self):
-    """Access the tokens contained within this line.
-
-    The caller must not modify the tokens list returned by this method.
-
-    Returns:
-      List of tokens in this line.
-    """
-    return self._tokens
 
   @property
   def lineno(self):
