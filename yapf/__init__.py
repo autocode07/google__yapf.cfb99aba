@@ -38,7 +38,7 @@ __version__ = '0.1.4'
 
 
 def main(argv):
-  """Main program.
+    """Main program.
 
   Arguments:
     argv: command-line arguments, such as sys.argv (including the program name
@@ -47,81 +47,67 @@ def main(argv):
   Returns:
     0 if there were no errors, non-zero otherwise.
   """
-  parser = argparse.ArgumentParser(description='Formatter for Python code.')
-  parser.add_argument('--version',
-                      action='store_true',
-                      help='print version number and exit')
-  parser.add_argument(
-      '--style',
-      action='store',
-      default='pep8',
-      help=('specify formatting style: either a style name (for example "pep8" '
-            'or "google"), or the name of a file with style settings. pep8 is '
-            'the default.'))
-  parser.add_argument('--verify',
-                      action='store_true',
-                      help='try to verify refomatted code for syntax errors')
-  diff_inplace_group = parser.add_mutually_exclusive_group()
-  diff_inplace_group.add_argument('-d', '--diff',
-                                  action='store_true',
-                                  help='print the diff for the fixed source')
-  diff_inplace_group.add_argument('-i', '--in-place',
-                                  action='store_true',
-                                  help='make changes to files in place')
+    parser = argparse.ArgumentParser(
+        description='A tool to format Python code.',
+        prog='yapf')
+    parser.add_argument(
+        '--version',
+        action='version',
+        version=__version__)
+    parser.add_argument(
+        'files',
+        nargs='*',
+        help='reads from stdin when no files are specified.')
+    parser.add_argument(
+        '-d', '--diff',
+        action='store_true',
+        help='print the diff for the fixed source')
+    parser.add_argument(
+        '-i', '--in-place',
+        action='store_true',
+        help='make changes to files in place')
+    parser.add_argument(
+        '-l', '--lines',
+        metavar='START-END',
+        action='append',
+        default=None,
+        help='range of lines to reformat, one-based')
+    parser.add_argument(
+        '-s', '--style',
+        action='store',
+        help='formatting style to be used')
+    parser.add_argument(
+        '-v', '--verbose',
+        action='store_true',
+        help='verbose logging')
 
-  lines_recursive_group = parser.add_mutually_exclusive_group()
-  lines_recursive_group.add_argument(
-      '-l', '--lines',
-      metavar='START-END',
-      action='append',
-      default=None,
-      help='range of lines to reformat, one-based')
-  lines_recursive_group.add_argument('-r', '--recursive',
-                                     action='store_true',
-                                     help='run recursively over directories')
+    args = parser.parse_args(argv[1:])
 
-  parser.add_argument('files', nargs='*')
-  args = parser.parse_args(argv[1:])
+    if args.verbose:
+        logging.basicConfig(level=logging.INFO)
 
-  if args.version:
-    print('yapf {}'.format(__version__))
+    lines = None
+    if args.lines:
+        lines = _GetLines(args.lines)
+
+    if not args.files:
+        # Read from stdin
+        original_source = py3compat.STDIN.read()
+        reformatted_source = yapf_api.FormatCode(
+            original_source,
+            style_config=args.style,
+            lines=lines,
+            print_diff=args.diff)
+        if reformatted_source is not None:
+            py3compat.STDOUT.write(reformatted_source)
+    else:
+        # Format files
+        FormatFiles(args.files, lines,
+                    style_config=args.style,
+                    in_place=args.in_place,
+                    print_diff=args.diff)
+
     return 0
-
-  if args.lines and len(args.files) > 1:
-    parser.error('cannot use -l/--lines with more than one file')
-
-  lines = _GetLines(args.lines) if args.lines is not None else None
-  files = file_resources.GetCommandLineFiles(argv[1:], args.recursive)
-  if not files:
-    # No arguments specified. Read code from stdin.
-    if args.in_place or args.diff:
-      parser.error('cannot use --in_place or --diff flags when reading '
-                   'from stdin')
-
-    original_source = []
-    while True:
-      try:
-        # Use 'raw_input' instead of 'sys.stdin.read', because otherwise the
-        # user will need to hit 'Ctrl-D' more than once if they're inputting
-        # the program by hand. 'raw_input' throws an EOFError exception if
-        # 'Ctrl-D' is pressed, which makes it easy to bail out of this loop.
-        original_source.append(py3compat.raw_input())
-      except EOFError:
-        break
-    sys.stdout.write(yapf_api.FormatCode(
-        py3compat.unicode('\n'.join(original_source) + '\n'),
-        filename='<stdin>',
-        style_config=args.style,
-        lines=lines,
-        verify=args.verify))
-    return 0
-
-  FormatFiles(files, lines,
-              style_config=args.style,
-              in_place=args.in_place,
-              print_diff=args.diff,
-              verify=args.verify)
-  return 0
 
 
 def FormatFiles(filenames, lines,
