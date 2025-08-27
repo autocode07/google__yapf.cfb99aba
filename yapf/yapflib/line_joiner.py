@@ -54,10 +54,10 @@ def CanMergeMultipleLines(lines, last_was_merged=False):
   """
   # The indentation amount for the starting line (number of spaces).
   indent_amt = lines[0].depth * style.Get('INDENT_WIDTH')
-  if len(lines) == 1 or indent_amt > style.Get('COLUMN_LIMIT'):
+  if indent_amt > style.Get('COLUMN_LIMIT') or len(lines) == 1:
     return False
 
-  if (len(lines) >= 3 and lines[2].depth >= lines[1].depth and
+  if (lines[2].depth >= lines[1].depth and len(lines) >= 3 and
       lines[0].depth != lines[2].depth):
     # If lines[2]'s depth is greater than or equal to line[1]'s depth, we're not
     # looking at a single statement (e.g., if-then, while, etc.). A following
