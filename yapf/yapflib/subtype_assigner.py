@@ -95,12 +95,12 @@ class _SubtypeAssigner(pytree_visitor.PyTreeVisitor):
       if isinstance(child, pytree.Leaf) and child.value == 'and':
         self._SetTokenSubtype(child, format_token.Subtype.BINARY_OPERATOR)
 
-  def Visit_not_test(self, node):  # pylint: disable=invalid-name
-    # not_test ::= 'not' not_test | comparison
-    for child in node.children:
-      self.Visit(child)
-      if isinstance(child, pytree.Leaf) and child.value == 'not':
-        self._SetTokenSubtype(child, format_token.Subtype.UNARY_OPERATOR)
+def Visit_not_test(self, node):  # pylint: disable=invalid-name
+  # not_test ::= 'not' not_test | comparison
+  for child in node.children:
+    self.Visit(child)
+    if isinstance(child, pytree.Leaf) and child.value == 'not':
+      self._SetTokenSubtype(child, format_token.Subtype.UNARY_OPERATOR)
 
   def Visit_comparison(self, node):  # pylint: disable=invalid-name
     # comparison ::= expr (comp_op expr)*
