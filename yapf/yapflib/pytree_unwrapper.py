@@ -159,8 +159,8 @@ class PyTreeUnwrapper(pytree_visitor.PyTreeVisitor):
   def Visit_while_stmt(self, node):  # pylint: disable=invalid-name
     self._VisitCompoundStatement(node, {'while', 'else'})
 
-  def Visit_for_stmt(self, node):  # pylint: disable=invalid-name
-    self._VisitCompoundStatement(node, {'for', 'else'})
+def Visit_for_stmt(self, node):  # pylint: disable=invalid-name
+  self._VisitCompoundStatement(node, {'for', 'else'})
 
   def Visit_try_stmt(self, node):  # pylint: disable=invalid-name
     self._VisitCompoundStatement(node, {'try', 'except', 'else', 'finally'})

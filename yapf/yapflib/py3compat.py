@@ -79,4 +79,5 @@ def unicode(s):
 class ConfigParser(configparser.ConfigParser):
   if not PY3:
     def read_file(self, fp, source=None):
-      self.readfp(fp, filename=source)
+        """TODO: Implement this function"""
+        return self.readfp(fp, source)
