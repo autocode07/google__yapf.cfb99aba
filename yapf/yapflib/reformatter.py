@@ -469,7 +469,6 @@ def _SingleOrMergedLines(uwlines):
         uwlines[index].AppendToken(token)
       yield uwlines[index]
       index += 2
-      last_was_merged = True
     else:
       yield uwlines[index]
       index += 1
