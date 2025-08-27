@@ -349,7 +349,7 @@ def _MatchingParenSplitDecision(current):
 
 
 def _FormatFirstToken(first_token, indent_depth, prev_uwline):
-  """Format the first token in the unwrapped line.
+    """Format the first token in the unwrapped line.
 
   Add a newline and the required indent before the first token of the unwrapped
   line.
@@ -361,10 +361,22 @@ def _FormatFirstToken(first_token, indent_depth, prev_uwline):
     prev_uwline: (list of unwrapped_line.UnwrappedLine) The unwrapped line
       previous to this line.
   """
-  first_token.AddWhitespacePrefix(_CalculateNumberOfNewlines(first_token,
-                                                             indent_depth,
-                                                             prev_uwline),
-                                  indent_level=indent_depth)
+    # Calculate the number of newlines needed before this token
+    num_newlines = _CalculateNumberOfNewlines(first_token, indent_depth, prev_uwline)
+    
+    # Apply the newlines to the first token
+    first_token.AdjustNewlinesBefore(num_newlines)
+    
+    # Set the indentation whitespace prefix
+    indent_width = style.Get('INDENT_WIDTH')
+    indent_spaces = ' ' * (indent_width * indent_depth)
+    first_token.whitespace_prefix = first_token.whitespace_prefix.lstrip(' \t') 
+    if not first_token.whitespace_prefix.startswith('\n'):
+        first_token.whitespace_prefix = '\n' + indent_spaces
+    else:
+        # Preserve existing newlines but update indentation
+        newline_count = len(first_token.whitespace_prefix) - len(first_token.whitespace_prefix.lstrip('\n'))
+        first_token.whitespace_prefix = '\n' * newline_count + indent_spaces
 
 
 NO_BLANK_LINES = 1
