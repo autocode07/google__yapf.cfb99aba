@@ -218,13 +218,6 @@ def _CreateConfigParserFromConfigFile(config_filename):
     # Provide a more meaningful error here.
     raise StyleConfigError('"{0}" is not a valid style or file path'.format(
         config_filename))
-  with open(config_filename) as style_file:
-    config = py3compat.ConfigParser()
-    config.read_file(style_file)
-    if not config.has_section('style'):
-      raise StyleConfigError('Unable to find section [style] in {0}'.format(
-          config_filename))
-    return config
 
 
 def _CreateStyleFromConfigParser(config):
@@ -239,12 +232,6 @@ def _CreateStyleFromConfigParser(config):
   Raises:
     StyleConfigError: if an unknown style option was encountered.
   """
-  # Initialize the base style.
-  if config.has_option('style', 'based_on_style'):
-    based_on = config.get('style', 'based_on_style').lower()
-    base_style = _STYLE_NAME_TO_FACTORY[based_on]()
-  else:
-    base_style = DEFAULT_STYLE_FACTORY()
   # Read all options specified in the file and update the style.
   for option, value in config.items('style'):
     if option.lower() == 'based_on_style':
@@ -256,6 +243,12 @@ def _CreateStyleFromConfigParser(config):
       raise StyleConfigError('Unknown style option "{0}"'.format(option))
     base_style[option] = _STYLE_OPTION_VALUE_CONVERTER[option](value)
   return base_style
+  # Initialize the base style.
+  if config.has_option('style', 'based_on_style'):
+    based_on = config.get('style', 'based_on_style').lower()
+    base_style = _STYLE_NAME_TO_FACTORY[based_on]()
+  else:
+    base_style = DEFAULT_STYLE_FACTORY()
 
 
 # The default style - used if yapf is not invoked without specifically

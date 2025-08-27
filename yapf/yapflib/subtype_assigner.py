@@ -49,7 +49,7 @@ _ARGLIST_TOKEN_TO_SUBTYPE = {
 }
 
 
-class _SubtypeAssigner(pytree_visitor.PyTreeVisitor):
+class _SubtypeAssigner():
   """_SubtypeAssigner - see file-level docstring for detailed description.
 
   The subtype is added as an annotation to the pytree token.
