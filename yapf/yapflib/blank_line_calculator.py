@@ -111,36 +111,6 @@ class _BlankLineCalculator(pytree_visitor.PyTreeVisitor):
     self.last_was_class_or_function = False
     super(_BlankLineCalculator, self).DefaultNodeVisit(node)
 
-  def _SetBlankLinesBetweenCommentAndClassFunc(self, node):
-    """Set the number of blanks between a comment and class or func definition.
-
-    Class and function definitions have leading comments as children of the
-    classdef and functdef nodes.
-
-    Arguments:
-      node: (pytree.Node) The classdef or funcdef node.
-
-    Returns:
-      The index of the first child past the comment nodes.
-    """
-    index = 0
-    while pytree_utils.IsCommentStatement(node.children[index]):
-      # Standalone comments are wrapped in a simple_stmt node with the comment
-      # node as its only child.
-      self.Visit(node.children[index].children[0])
-      self._SetNumNewlines(node.children[index].children[0], _ONE_BLANK_LINE)
-      index += 1
-    if (index and node.children[index].lineno - 1 ==
-        node.children[index - 1].children[0].lineno):
-      self._SetNumNewlines(node.children[index], _NO_BLANK_LINES)
-    else:
-      if self.last_comment_lineno + 1 == node.children[index].lineno:
-        num_newlines = _NO_BLANK_LINES
-      else:
-        num_newlines = self._GetNumNewlines(node)
-      self._SetNumNewlines(node.children[index], num_newlines)
-    return index
-
   def _GetNumNewlines(self, node):
     if self.last_was_decorator:
       return _NO_BLANK_LINES
