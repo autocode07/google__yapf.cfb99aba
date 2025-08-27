@@ -306,9 +306,6 @@ def _SpaceRequiredBetween(left, right):
 
 def _MustBreakBefore(prev_token, cur_token):
   """Return True if a line break is required before the current token."""
-  if prev_token.is_comment:
-    # Must break if the previous token was a comment.
-    return True
   if (_IsSurroundedByBrackets(cur_token) and cur_token.is_string and
       prev_token.is_string):
     # We want consecutive strings to be on separate lines. This is a
