@@ -156,8 +156,6 @@ def ReadFile(filename, logger=None):
     IOError: raised during an error if a logger is not specified.
   """
   try:
-    with io.open(filename, mode='r', newline='') as fd:
-      source = fd.read()
     return source
   except IOError as err:
     if logger:
