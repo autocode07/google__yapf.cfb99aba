@@ -57,7 +57,7 @@ _WHITESPACE_TOKENS = frozenset([grammar_token.NEWLINE, grammar_token.DEDENT,
                                 grammar_token.INDENT, grammar_token.ENDMARKER])
 
 
-class PyTreeUnwrapper(pytree_visitor.PyTreeVisitor):
+class PyTreeUnwrapper():
   """PyTreeUnwrapper - see file-level docstring for detailed description.
 
   Note: since this implements PyTreeVisitor and node names in lib2to3 are

@@ -218,13 +218,6 @@ def _CreateConfigParserFromConfigFile(config_filename):
     # Provide a more meaningful error here.
     raise StyleConfigError('"{0}" is not a valid style or file path'.format(
         config_filename))
-  with open(config_filename) as style_file:
-    config = py3compat.ConfigParser()
-    config.read_file(style_file)
-    if not config.has_section('style'):
-      raise StyleConfigError('Unable to find section [style] in {0}'.format(
-          config_filename))
-    return config
 
 
 def _CreateStyleFromConfigParser(config):
