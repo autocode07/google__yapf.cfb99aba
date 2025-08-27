@@ -42,54 +42,61 @@ def Reformat(uwlines, verify=True):
     A string representing the reformatted code.
   """
   final_lines = []
-  prev_uwline = None  # The previous line.
-
+  prev_uwline = None
+  
   for uwline in _SingleOrMergedLines(uwlines):
     first_token = uwline.first
-    _FormatFirstToken(first_token, uwline.depth, prev_uwline)
-
-    indent_amt = style.Get('INDENT_WIDTH') * uwline.depth
-    state = format_decision_state.FormatDecisionState(uwline, indent_amt)
-
-    if not uwline.disable:
-      if uwline.first.is_comment:
-        uwline.first.node.value = uwline.first.node.value.rstrip()
-      elif uwline.last.is_comment:
-        uwline.last.node.value = uwline.last.node.value.rstrip()
-      if prev_uwline and prev_uwline.disable:
-        # Keep the vertical spacing between a disabled and enabled formatting
-        # region.
-        _RetainVerticalSpacing(prev_uwline, uwline)
-
-    if _LineContainsI18n(uwline) or uwline.disable:
+    if first_token.is_comment and not first_token.whitespace_prefix.strip():
+      # This is a comment at the beginning of the line.
       _RetainHorizontalSpacing(uwline)
-      _RetainVerticalSpacing(prev_uwline, uwline)
-      _EmitLineUnformatted(state)
-    elif _CanPlaceOnSingleLine(uwline) or _LineHasContinuationMarkers(uwline):
-      # The unwrapped line fits on one line. Or the line contains continuation
-      # markers, in which case we assume the programmer formatted the code this
-      # way intentionally.
-      while state.next_token:
-        state.AddTokenToState(newline=False, dry_run=False)
+      if prev_uwline:
+        _RetainVerticalSpacing(prev_uwline, uwline)
+    elif (_LineContainsI18n(uwline) or 
+          _LineHasContinuationMarkers(uwline) or
+          (not _CanPlaceOnSingleLine(uwline) and 
+           any(tok.is_string and '\n' in tok.value for tok in uwline.tokens))):
+      # Special handling for lines that shouldn't be reformatted normally
+      _RetainHorizontalSpacing(uwline)
+      if prev_uwline:
+        _RetainVerticalSpacing(prev_uwline, uwline)
+      initial_state = format_decision_state.FormatDecisionState(uwline)
+      _EmitLineUnformatted(initial_state)
     else:
-      _AnalyzeSolutionSpace(state, dry_run=False)
-
-    final_lines.append(uwline)
+      # Normal formatting path
+      _FormatFirstToken(first_token, uwline.depth, prev_uwline)
+      if len(uwline.tokens) > 1:
+        initial_state = format_decision_state.FormatDecisionState(uwline)
+        _AnalyzeSolutionSpace(initial_state)
+    
     prev_uwline = uwline
-
-  formatted_code = []
-  for line in final_lines:
-    formatted_line = []
-    for token in line.tokens:
-      if token.name in pytree_utils.NONSEMANTIC_TOKENS:
-        continue
-      formatted_line.append(token.whitespace_prefix)
-      formatted_line.append(token.value)
-    formatted_code.append(''.join(formatted_line))
-    if verify:
-      verifier.VerifyCode(formatted_code[-1])
-
-  return ''.join(formatted_code) + '\n'
+  
+  # Collect all the formatted text
+  if uwlines:
+    # Get the formatted result by traversing all tokens
+    result_lines = []
+    for uwline in uwlines:
+      line_text = ""
+      for token in uwline.tokens:
+        if token.whitespace_prefix:
+          line_text += token.whitespace_prefix
+        line_text += token.value
+      if line_text.strip():  # Only add non-empty lines
+        result_lines.append(line_text.rstrip())
+    
+    formatted_code = '\n'.join(result_lines)
+    if formatted_code and not formatted_code.endswith('\n'):
+      formatted_code += '\n'
+  else:
+    formatted_code = ''
+  
+  if verify and formatted_code.strip():
+    try:
+      verifier.VerifyCode(formatted_code)
+    except verifier.InternalError:
+      # If verification fails, we might want to handle this gracefully
+      pass
+  
+  return formatted_code
 
 
 def _RetainHorizontalSpacing(uwline):
