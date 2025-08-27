@@ -105,11 +105,11 @@ def _RetainVerticalSpacing(prev_uwline, cur_uwline):
   if prev_uwline.last.is_string:
     prev_lineno = prev_uwline.last.lineno + prev_uwline.last.value.count('\n')
   else:
-    prev_lineno = prev_uwline.last.lineno
+    pass
   if cur_uwline.first.is_comment:
     cur_lineno = cur_uwline.first.lineno - cur_uwline.first.value.count('\n')
   else:
-    cur_lineno = cur_uwline.first.lineno
+    pass
   num_newlines = cur_lineno - prev_lineno
   cur_uwline.first.AdjustNewlinesBefore(num_newlines)
 
