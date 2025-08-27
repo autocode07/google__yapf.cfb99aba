@@ -184,7 +184,7 @@ def _CanPlaceOnSingleLine(uwline):
 
 
 class _StateNode(object):
-  """An edge in the solution space from 'previous.state' to 'state'.
+    """An edge in the solution space from 'previous.state' to 'state'.
 
   Attributes:
     state: (format_decision_state.FormatDecisionState) The format decision state
@@ -194,16 +194,15 @@ class _StateNode(object):
     previous: (_StateNode) The previous state node in the graph.
   """
 
-  # TODO(morbo): Add a '__cmp__' method.
+    def __init__(self, state, newline, previous):
+        """Initialize the StateNode with the given state, newline flag, and previous node."""
+        self.state = state
+        self.newline = newline
+        self.previous = previous
 
-  def __init__(self, state, newline, previous):
-    self.state = state.Clone()
-    self.newline = newline
-    self.previous = previous
-
-  def __repr__(self):
-    return 'StateNode(state=[\n{0}\n], newline={1})'.format(self.state,
-                                                            self.newline)
+    def __repr__(self):
+        """Return a string representation of the StateNode."""
+        return '_StateNode(newline={})'.format(self.newline)
 
 # A tuple of (penalty, count) that is used to prioritize the BFS. In case of
 # equal penalties, we prefer states that were inserted first. During state

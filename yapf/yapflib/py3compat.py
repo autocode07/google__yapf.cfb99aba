@@ -47,7 +47,7 @@ else:
 
 
 def EncodeForStdout(s):
-  """Encode the given string for emission to stdout.
+    """Encode the given string for emission to stdout.
 
   The string may contain non-ascii characters. This is a problem when stdout is
   redirected, because then Python doesn't know the encoding and we may get a
@@ -59,10 +59,8 @@ def EncodeForStdout(s):
   Returns:
     The encoded string if Python 2.7.
   """
-  if PY3:
-    return s
-  else:
-    return s.encode('UTF-8')
+    """TODO: Implement this function"""
+    pass
 
 
 def unicode(s):
