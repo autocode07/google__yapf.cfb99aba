@@ -170,7 +170,7 @@ def _LineHasContinuationMarkers(uwline):
 
 
 def _CanPlaceOnSingleLine(uwline):
-  """Determine if the unwrapped line can go on a single line.
+    """Determine if the unwrapped line can go on a single line.
 
   Arguments:
     uwline: (unwrapped_line.UnwrappedLine) The line currently being formatted.
@@ -178,9 +178,25 @@ def _CanPlaceOnSingleLine(uwline):
   Returns:
     True if the line can or should be added to a single line. False otherwise.
   """
-  indent_amt = style.Get('INDENT_WIDTH') * uwline.depth
-  return (uwline.last.total_length + indent_amt <= style.Get('COLUMN_LIMIT') and
-          not any(token.is_comment for token in uwline.tokens[:-1]))
+    # Calculate the total length if all tokens were placed on one line
+    total_length = 0
+    
+    # Add indentation
+    total_length += style.Get('INDENT_WIDTH') * uwline.depth
+    
+    # Add length of all tokens and their spacing
+    for token in uwline.tokens:
+        if token.name in pytree_utils.NONSEMANTIC_TOKENS:
+            continue
+        # Add the token value length
+        total_length += len(token.value)
+        # Add whitespace prefix length, but for single line formatting
+        # we typically use single spaces between tokens
+        if token != uwline.first:
+            total_length += 1  # Single space between tokens
+    
+    # Check if total length exceeds the column limit
+    return total_length <= style.Get('COLUMN_LIMIT')
 
 
 class _StateNode(object):
