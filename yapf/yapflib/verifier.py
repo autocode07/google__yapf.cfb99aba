@@ -53,41 +53,29 @@ def VerifyCode(code):
 
 
 def _NormalizeCode(code):
-  """Make sure that the code snippet is compilable."""
-  code = textwrap.dedent(code.lstrip('\n')).lstrip()
-
-  # Split the code to lines and get rid of all leading full-comment lines as
-  # they can mess up the normalization attempt.
-  lines = code.split('\n')
-  i = 0
-  for i, line in enumerate(lines):
-    line = line.strip()
-    if line and not line.startswith('#'):
-      break
-  code = '\n'.join(lines[i:]) + '\n'
-
-  if re.match(r'(if|while|for|with|def|class)\b', code):
-    code += '\n    pass'
-  elif re.match(r'(elif|else)\b', code):
-    try:
-      try_code = 'if True:\n    pass\n' + code + '\n    pass'
-      ast.parse(textwrap.dedent(try_code.lstrip('\n')).lstrip(), '<string>',
-                'exec')
-      code = try_code
-    except SyntaxError:
-      # The assumption here is that the code is on a single line.
-      code = 'if True: pass\n' + code
-  elif code.startswith('@'):
-    code += '\ndef _():\n    pass'
-  elif re.match(r'try\b', code):
-    code += '\n    pass\nexcept:\n    pass'
-  elif re.match(r'(except|finally)\b', code):
-    code = 'try:\n    pass\n' + code + '\n    pass'
-  elif re.match(r'(return|yield)\b', code):
-    code = 'def _():\n    ' + code
-  elif re.match(r'(continue|break)\b', code):
-    code = 'while True:\n    ' + code
-  elif re.match(r'print\b', code):
-    code = 'from __future__ import print_function\n' + code
-
-  return code + '\n'
+    """Make sure that the code snippet is compilable."""
+    lines = code.splitlines()
+    normalized_lines = []
+    
+    for i, line in enumerate(lines):
+        stripped_line = line.lstrip()
+        
+        # Handle standalone else/elif/except/finally blocks
+        if stripped_line.startswith(('else:', 'elif ', 'except', 'finally:')):
+            # Add a minimal if/try block before else/elif/except/finally
+            indent = len(line) - len(stripped_line)
+            if stripped_line.startswith('else:') or stripped_line.startswith('elif '):
+                normalized_lines.append(' ' * indent + 'if True:')
+                normalized_lines.append(' ' * (indent + 4) + 'pass')
+            elif stripped_line.startswith(('except', 'finally:')):
+                normalized_lines.append(' ' * indent + 'try:')
+                normalized_lines.append(' ' * (indent + 4) + 'pass')
+        
+        normalized_lines.append(line)
+    
+    normalized_code = '\n'.join(normalized_lines)
+    
+    # Dedent the normalized code
+    normalized_code = textwrap.dedent(normalized_code)
+    
+    return normalized_code
