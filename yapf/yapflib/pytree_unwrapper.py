@@ -202,7 +202,7 @@ class PyTreeUnwrapper(pytree_visitor.PyTreeVisitor):
     _DetermineMustSplitAnnotation(node)
     self.DefaultNodeVisit(node)
 
-  def DefaultLeafVisit(self, leaf):
+def DefaultLeafVisit(self, leaf):
     """Default visitor for tree leaves.
 
     A tree leaf is always just gets appended to the current unwrapped line.
@@ -210,15 +210,8 @@ class PyTreeUnwrapper(pytree_visitor.PyTreeVisitor):
     Arguments:
       leaf: the leaf to visit.
     """
-    if leaf.type in _WHITESPACE_TOKENS:
-      self._StartNewLine()
-    elif leaf.type != grammar_token.COMMENT or leaf.value.strip():
-      if leaf.value == ';':
-        # Split up multiple statements on one line.
-        self._StartNewLine()
-      else:
-        # Add non-whitespace tokens and comments that aren't empty.
-        self._cur_unwrapped_line.AppendNode(leaf)
+    if leaf.type not in _WHITESPACE_TOKENS:
+        self._cur_unwrapped_line.AppendToken(unwrapped_line.FormatToken(leaf))
 
 
 _BRACKET_MATCH = {')': '(', '}': '{', ']': '['}
