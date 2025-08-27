@@ -477,7 +477,7 @@ def _SingleOrMergedLines(uwlines):
 
 
 def _NoBlankLinesBeforeCurrentToken(text, cur_token, prev_token):
-  """Determine if there are no blank lines before the current token.
+    """Determine if there are no blank lines before the current token.
 
   The previous token is a docstring or comment. The prev_token_lineno is the
   start of the text of that token. Counting the number of newlines in its text
@@ -496,8 +496,10 @@ def _NoBlankLinesBeforeCurrentToken(text, cur_token, prev_token):
   Returns:
     True if there is no blank line before the current token.
   """
-  cur_token_lineno = cur_token.lineno
-  if cur_token.is_comment:
-    cur_token_lineno -= cur_token.value.count('\n')
-  num_newlines = text.count('\n') if not prev_token.is_comment else 0
-  return prev_token.lineno + num_newlines == cur_token_lineno - 1
+    # Calculate the ending line number of the previous token
+    prev_token_end_lineno = prev_token.lineno + text.count('\n')
+    
+    # Check if the current token immediately follows the previous token
+    # If the difference is 1, they are consecutive (no blank lines)
+    # If the difference is greater than 1, there are blank lines
+    return cur_token.lineno - prev_token_end_lineno <= 1
