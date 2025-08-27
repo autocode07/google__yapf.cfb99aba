@@ -362,7 +362,7 @@ def _GetLengthToMatchingParen(token):
   end = token.matching_bracket
   while end.next_token and not end.next_token.can_break_before:
     end = end.next_token
-  return end.total_length - token.total_length + 1
+  return end.total_length + token.total_length + 1
 
 
 class _ParenState(object):
