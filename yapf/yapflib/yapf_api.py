@@ -171,35 +171,33 @@ ENABLE_PATTERN = r'^#+ +yapf: *enable$'
 
 
 def _MarkLinesToFormat(uwlines, lines):
-  """Skip sections of code that we shouldn't reformat."""
-  if lines:
-    for uwline in uwlines:
-      uwline.disable = True
-
-    for start, end in sorted(lines):
-      for uwline in uwlines:
-        if uwline.lineno > end:
-          break
-        if uwline.lineno >= start:
-          uwline.disable = False
-    return
-
-  index = 0
-  while index < len(uwlines):
-    uwline = uwlines[index]
-    if uwline.is_comment:
-      if re.search(DISABLE_PATTERN, uwline.first.value.strip(), re.IGNORECASE):
-        while index < len(uwlines):
-          uwline = uwlines[index]
-          uwline.disable = True
-          if (uwline.is_comment and
-              re.search(ENABLE_PATTERN, uwline.first.value.strip(),
-                        re.IGNORECASE)):
-            break
-          index += 1
-    elif re.search(DISABLE_PATTERN, uwline.last.value.strip(), re.IGNORECASE):
-      uwline.disable = True
-    index += 1
+    """Skip sections of code that we shouldn't reformat."""
+    if not uwlines:
+        return
+    
+    # If specific lines are requested, mark all lines as disabled first
+    if lines:
+        for uwl in uwlines:
+            uwl.disable = True
+        
+        # Enable only the requested line ranges
+        for line_range in lines:
+            start_line, end_line = line_range
+            for uwl in uwlines:
+                if start_line <= uwl.lineno <= end_line:
+                    uwl.disable = False
+    else:
+        # No specific lines requested, check for yapf disable/enable comments
+        disabled = False
+        for uwl in uwlines:
+            line_text = uwl.first.value if uwl.first else ''
+            
+            if re.search(DISABLE_PATTERN, line_text):
+                disabled = True
+            elif re.search(ENABLE_PATTERN, line_text):
+                disabled = False
+            
+            uwl.disable = disabled
 
 
 def _GetUnifiedDiff(before, after, filename='code'):
