@@ -359,8 +359,6 @@ def _AllowBuilderStyleCalls(node):
     for child in node.children:
       children += RecGetLeaves(child)
     return children
-
-  list_of_children = RecGetLeaves(node)
   prev_child = None
   for child in list_of_children:
     if child.value == '.':
