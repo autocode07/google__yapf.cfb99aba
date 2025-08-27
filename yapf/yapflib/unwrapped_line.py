@@ -28,7 +28,7 @@ from yapf.yapflib import style
 
 
 class UnwrappedLine(object):
-  """Represents a single unwrapped line in the output.
+    """Represents a single unwrapped line in the output.
 
   Attributes:
     depth: indentation depth of this line. This is just a numeric value used to
@@ -36,8 +36,8 @@ class UnwrappedLine(object):
       actual amount of spaces, which is style-dependent.
   """
 
-  def __init__(self, depth, tokens=None):
-    """Constructor.
+    def __init__(self, depth, tokens=None):
+        """Constructor.
 
     Creates a new unwrapped line with the given depth an initial list of tokens.
     Constructs the doubly-linked lists for format tokens using their built-in
@@ -47,84 +47,76 @@ class UnwrappedLine(object):
       depth: indentation depth of this line
       tokens: initial list of tokens
     """
-    self.depth = depth
-    self._tokens = tokens or []
-    self.disable = False
+        self.depth = depth
+        self._tokens = tokens[:] if tokens else []
+        
+        # Build doubly-linked list
+        for i in range(len(self._tokens)):
+            if i > 0:
+                self._tokens[i].previous_token = self._tokens[i-1]
+            if i < len(self._tokens) - 1:
+                self._tokens[i].next_token = self._tokens[i+1]
 
-    if self._tokens:
-      # Set up a doubly linked list.
-      for index, tok in enumerate(self._tokens[1:]):
-        # Note, 'index' is the index to the previous token.
-        tok.previous_token = self._tokens[index]
-        self._tokens[index].next_token = tok
+    def CalculateFormattingInformation(self):
+        """Calculate the split penalty and total length for the tokens."""
+        if not self._tokens:
+            return
+            
+        # Calculate split penalties and other formatting info
+        for i in range(1, len(self._tokens)):
+            prev_token = self._tokens[i-1]
+            cur_token = self._tokens[i]
+            
+            # Set split penalty
+            cur_token.split_penalty = _SplitPenalty(prev_token, cur_token)
+            
+            # Determine if space is required
+            cur_token.spaces_required_before = 1 if _SpaceRequiredBetween(prev_token, cur_token) else 0
+            
+            # Determine if we can break before this token
+            cur_token.can_break_before = _CanBreakBefore(prev_token, cur_token)
+            
+            # Determine if we must break before this token
+            cur_token.must_break_before = _MustBreakBefore(prev_token, cur_token)
 
-  def CalculateFormattingInformation(self):
-    """Calculate the split penalty and total length for the tokens."""
-    # Say that the first token in the line should have a space before it. This
-    # means only that if this unwrapped line is joined with a predecessor line,
-    # then there will be a space between them.
-    self.first.spaces_required_before = 1
-    self.first.total_length = len(self.first.value)
+    def AppendToken(self, token):
+        """Append a new FormatToken to the tokens contained in this line."""
+        if self._tokens:
+            # Link the new token to the last token
+            self._tokens[-1].next_token = token
+            token.previous_token = self._tokens[-1]
+        
+        self._tokens.append(token)
 
-    prev_token = self.first
-    prev_length = self.first.total_length
-    for token in self._tokens[1:]:
-      if (token.spaces_required_before == 0 and
-          _SpaceRequiredBetween(prev_token, token)):
-        token.spaces_required_before = 1
-
-      # The split penalty has to be computed before {must|can}_break_before,
-      # because these may use it for their decision.
-      token.split_penalty += _SplitPenalty(prev_token, token)
-      token.must_break_before = _MustBreakBefore(prev_token, token)
-      token.can_break_before = (token.must_break_before or
-                                _CanBreakBefore(prev_token, token))
-
-      token.total_length = (
-          prev_length + len(token.value) + token.spaces_required_before
-      )
-
-      prev_length = token.total_length
-      prev_token = token
-
-  ############################################################################
-  # Token Access and Manipulation Methods                                    #
-  ############################################################################
-
-  def AppendToken(self, token):
-    """Append a new FormatToken to the tokens contained in this line."""
-    if self._tokens:
-      token.previous_token = self.last
-      self.last.next_token = token
-    self._tokens.append(token)
-
-  def AppendNode(self, node):
-    """Convenience method to append a pytree node directly.
+    def AppendNode(self, node):
+        """Convenience method to append a pytree node directly.
 
     Wraps the node with a FormatToken.
 
     Arguments:
       node: the node to append
     """
-    assert isinstance(node, pytree.Leaf)
-    self.AppendToken(format_token.FormatToken(node))
+        token = format_token.FormatToken(node)
+        self.AppendToken(token)
 
-  @property
-  def first(self):
-    """Returns the first non-whitespace token."""
-    return self._tokens[0]
+    @property
+    def first(self):
+        """Returns the first non-whitespace token."""
+        for token in self._tokens:
+            if token.name not in pytree_utils.NONSEMANTIC_TOKENS:
+                return token
+        return None
 
-  @property
-  def last(self):
-    """Returns the last non-whitespace token."""
-    return self._tokens[-1]
+    @property
+    def last(self):
+        """Returns the last non-whitespace token."""
+        for token in reversed(self._tokens):
+            if token.name not in pytree_utils.NONSEMANTIC_TOKENS:
+                return token
+        return None
 
-  ############################################################################
-  # Token -> String Methods                                                  #
-  ############################################################################
-
-  def AsCode(self, indent_per_depth=2):
-    """Return a "code" representation of this line.
+    def AsCode(self, indent_per_depth=2):
+        """Return a "code" representation of this line.
 
     The code representation shows how the line would be printed out as code.
 
@@ -138,46 +130,50 @@ class UnwrappedLine(object):
     Returns:
       A string representing the line as code.
     """
-    indent = ' ' * indent_per_depth * self.depth
-    tokens_str = ' '.join(tok.value for tok in self._tokens)
-    return indent + tokens_str
+        if not self._tokens:
+            return ' ' * (self.depth * indent_per_depth)
+            
+        code = ' ' * (self.depth * indent_per_depth)
+        
+        for i, token in enumerate(self._tokens):
+            if i > 0 and _SpaceRequiredBetween(self._tokens[i-1], token):
+                code += ' '
+            code += token.value
+            
+        return code
 
-  def __str__(self):
-    return self.AsCode()
+    def __str__(self):
+        return self.AsCode()
 
-  def __repr__(self):
-    tokens_repr = ','.join(['{0}({1!r})'.format(tok.name, tok.value)
-                            for tok in self._tokens])
-    return 'UnwrappedLine(depth={0}, tokens=[{1}])'.format(self.depth,
-                                                           tokens_repr)
+    def __repr__(self):
+        return 'UnwrappedLine(depth=%d, tokens=%r)' % (self.depth, self._tokens)
 
-  ############################################################################
-  # Properties                                                               #
-  ############################################################################
-
-  @property
-  def tokens(self):
-    """Access the tokens contained within this line.
+    @property
+    def tokens(self):
+        """Access the tokens contained within this line.
 
     The caller must not modify the tokens list returned by this method.
 
     Returns:
       List of tokens in this line.
     """
-    return self._tokens
+        return self._tokens[:]  # Return a copy to prevent modification
 
-  @property
-  def lineno(self):
-    """Return the line number of this unwrapped line.
+    @property
+    def lineno(self):
+        """Return the line number of this unwrapped line.
 
     Returns:
       The line number of the first token in this unwrapped line.
     """
-    return self.first.lineno
+        if self._tokens:
+            return self._tokens[0].lineno
+        return 0
 
-  @property
-  def is_comment(self):
-    return self.first.is_comment
+    @property
+    def is_comment(self):
+        first_token = self.first
+        return first_token and first_token.is_comment
 
 
 def _IsIdNumberStringToken(tok):
