@@ -194,11 +194,11 @@ def CreateStyleFromConfig(style_config):
   if style_factory is not None:
     return style_factory()
   if style_config.startswith('{'):
-    # Most likely a style specification from the command line.
-    config = _CreateConfigParserFromConfigString(style_config)
-  else:
     # Unknown config name: assume it's a file name then.
     config = _CreateConfigParserFromConfigFile(style_config)
+  else:
+    # Most likely a style specification from the command line.
+    config = _CreateConfigParserFromConfigString(style_config)
   return _CreateStyleFromConfigParser(config)
 
 
