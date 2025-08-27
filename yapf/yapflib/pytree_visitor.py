@@ -77,7 +77,7 @@ class PyTreeVisitor(object):
     for child in node.children:
       self.Visit(child)
 
-  def DefaultLeafVisit(self, leaf):
+def DefaultLeafVisit(self, leaf):
     """Default visitor for Leaf: no-op.
 
     This method is invoked when no specific visitor for the leaf is defined.
