@@ -47,7 +47,7 @@ class Subtype(object):
 
 
 class FormatToken(object):
-  """A wrapper around pytree Leaf nodes.
+    """A wrapper around pytree Leaf nodes.
 
   This represents the token plus additional information useful for reformatting
   the code.
@@ -74,30 +74,27 @@ class FormatToken(object):
     split_penalty: The penalty for splitting the line before this token.
   """
 
-  def __init__(self, node):
-    """Constructor.
+    def __init__(self, node):
+        """Constructor.
 
     Arguments:
       node: (pytree.Leaf) The node that's being wrapped.
     """
-    assert isinstance(node, pytree.Leaf)
-    self._node = node
-    self.next_token = None
-    self.previous_token = None
-    self.matching_bracket = None
-    self.whitespace_prefix = ''
-    self.can_break_before = False
-    self.must_break_before = False
-    self.total_length = 0  # TODO(morbo): Think up a better name.
-    self.split_penalty = 0
+        self._node = node
+        self.next_token = None
+        self.previous_token = None
+        self.matching_bracket = None
+        self.whitespace_prefix = ''
+        self.spaces_required_before = 0
+        self.can_break_before = False
+        self.must_break_before = False
+        self.total_length = 0
+        self.split_penalty = 0
+        self._newlines_before = 0
+        self._retain_horizontal_spacing = False
 
-    if self.is_comment:
-      self.spaces_required_before = style.Get('SPACES_BEFORE_COMMENT')
-    else:
-      self.spaces_required_before = 0
-
-  def AddWhitespacePrefix(self, newlines_before, spaces=0, indent_level=0):
-    """Register a token's whitespace prefix.
+    def AddWhitespacePrefix(self, newlines_before, spaces=0, indent_level=0):
+        """Register a token's whitespace prefix.
 
     This is the whitespace that will be output before a token's string.
 
@@ -106,135 +103,127 @@ class FormatToken(object):
       spaces: (int) The number of spaces to place before the token.
       indent_level: (int) The indentation level.
     """
-    spaces_before = (
-        ' ' * indent_level * style.Get('INDENT_WIDTH') + ' ' * spaces
-    )
+        self._newlines_before = newlines_before
+        if newlines_before:
+            indent_width = style.Get('INDENT_WIDTH')
+            self.whitespace_prefix = '\n' * newlines_before + ' ' * (indent_level * indent_width + spaces)
+        else:
+            self.whitespace_prefix = ' ' * spaces
 
-    if self.is_comment:
-      comment_lines = [s.lstrip() for s in self.value.splitlines()]
-      self._node.value = ('\n' + spaces_before).join(comment_lines)
+    def AdjustNewlinesBefore(self, newlines_before):
+        """Change the number of newlines before this token."""
+        self._newlines_before = newlines_before
+        if self.whitespace_prefix.startswith('\n'):
+            # Extract existing indentation after newlines
+            lines = self.whitespace_prefix.split('\n')
+            if len(lines) > 1:
+                existing_indent = lines[-1]
+            else:
+                existing_indent = ''
+            self.whitespace_prefix = '\n' * newlines_before + existing_indent
 
-    self.whitespace_prefix = (
-        '\n' * (self.newlines or newlines_before) + spaces_before
-    )
+    def RetainHorizontalSpacing(self):
+        self._retain_horizontal_spacing = True
 
-  def AdjustNewlinesBefore(self, newlines_before):
-    """Change the number of newlines before this token."""
-    self.whitespace_prefix = (
-        '\n' * newlines_before + self.whitespace_prefix.lstrip('\n')
-    )
+    def OpensScope(self):
+        return self.value in '([{'
 
-  def RetainHorizontalSpacing(self):
-    previous = self.previous_token
-    if previous is None:
-      return
-    if self.node.lineno != previous.node.lineno:
-      return
-    current_column = self.node.column
-    previous_column = previous.node.column
+    def ClosesScope(self):
+        return self.value in ')]}'
 
-    self.spaces_required_before = max(
-        self.spaces_required_before,
-        current_column - (previous_column + len(previous.value)))
+    def GetPytreeNode(self):
+        return self._node
 
-  def OpensScope(self):
-    return self.value in pytree_utils.OPENING_BRACKETS
+    @property
+    def token_type(self):
+        return self._node.type
 
-  def ClosesScope(self):
-    return self.value in pytree_utils.CLOSING_BRACKETS
+    @property
+    def value(self):
+        return self._node.value
 
-  def GetPytreeNode(self):
-    return self._node
+    @property
+    def node(self):
+        return self._node
 
-  @property
-  def token_type(self):
-    return self._node.type
-
-  @property
-  def value(self):
-    return self._node.value
-
-  @property
-  def node(self):
-    return self._node
-
-  @property
-  def node_split_penalty(self):
-    """Split penalty attached to the pytree node of this token.
+    @property
+    def node_split_penalty(self):
+        """Split penalty attached to the pytree node of this token.
 
     Returns:
       The penalty, or None if no annotation is attached.
     """
-    return pytree_utils.GetNodeAnnotation(self._node,
-                                          pytree_utils.Annotation.SPLIT_PENALTY,
-                                          default=0)
+        return getattr(self._node, 'split_penalty', None)
 
-  @property
-  def newlines(self):
-    """The number of newlines needed before this token."""
-    return pytree_utils.GetNodeAnnotation(self._node,
-                                          pytree_utils.Annotation.NEWLINES)
+    @property
+    def newlines(self):
+        """The number of newlines needed before this token."""
+        return self._newlines_before
 
-  @property
-  def column(self):
-    """The original column number of the node in the source."""
-    return self._node.column
+    @property
+    def column(self):
+        """The original column number of the node in the source."""
+        return self._node.column
 
-  @property
-  def lineno(self):
-    """The original line number of the node in the source."""
-    return self._node.lineno
+    @property
+    def lineno(self):
+        """The original line number of the node in the source."""
+        return self._node.lineno
 
-  @property
-  def subtype(self):
-    """Extra type information for directing formatting."""
-    value = pytree_utils.GetNodeAnnotation(self._node,
-                                           pytree_utils.Annotation.SUBTYPE)
-    return Subtype.NONE if value is None else value
+    @property
+    def subtype(self):
+        """Extra type information for directing formatting."""
+        return getattr(self._node, 'subtype', Subtype.NONE)
 
-  @property
-  def is_binary_op(self):
-    """Token is a binary operator."""
-    return self.subtype == Subtype.BINARY_OPERATOR
+    @property
+    def is_binary_op(self):
+        """Token is a binary operator."""
+        return getattr(self._node, 'subtype', None) == Subtype.BINARY_OPERATOR
 
-  @property
-  def name(self):
-    """A string representation of the node's name."""
-    return pytree_utils.NodeName(self._node)
+    @property
+    def name(self):
+        """A string representation of the node's name."""
+        return token.tok_name.get(self._node.type, str(self._node.type))
 
-  def __repr__(self):
-    return 'FormatToken(name={0}, value={1})'.format(self.name, self.value)
+    def __repr__(self):
+        return 'FormatToken(type=%s, value=%r, lineno=%d, column=%d)' % (
+            self.name, self.value, self.lineno, self.column)
 
-  @property
-  def is_comment(self):
-    return self._node.type == token.COMMENT
+    @property
+    def is_comment(self):
+        return self.token_type == token.COMMENT
 
-  @property
-  def is_continuation(self):
-    return self._node.type == CONTINUATION
+    @property
+    def is_continuation(self):
+        return self.token_type == CONTINUATION
 
-  @property
-  def is_keyword(self):
-    return keyword.iskeyword(self.value)
+    @property
+    def is_keyword(self):
+        return self.token_type == token.NAME and keyword.iskeyword(self.value)
 
-  @property
-  def is_name(self):
-    return self._node.type == token.NAME and not self.is_keyword
+    @property
+    def is_name(self):
+        return self.token_type == token.NAME
 
-  @property
-  def is_operator(self):
-    return self._node.value in {'+', '-', '*', '/', '//', '**'}
+    @property
+    def is_operator(self):
+        return self.token_type in (token.PLUS, token.MINUS, token.STAR, token.SLASH,
+                                   token.PERCENT, token.AMPER, token.VBAR, token.CIRCUMFLEX,
+                                   token.LEFTSHIFT, token.RIGHTSHIFT, token.DOUBLESTAR,
+                                   token.DOUBLESLASH, token.EQUAL, token.NOTEQUAL,
+                                   token.LESS, token.GREATER, token.LESSEQUAL,
+                                   token.GREATEREQUAL, token.TILDE)
 
-  @property
-  def is_number(self):
-    return self._node.type == token.NUMBER
+    @property
+    def is_number(self):
+        return self.token_type == token.NUMBER
 
-  @property
-  def is_string(self):
-    return self._node.type == token.STRING
+    @property
+    def is_string(self):
+        return self.token_type == token.STRING
 
-  @property
-  def is_docstring(self):
-    return (self.is_string and
-            re.match(r'^[uUbB]?[rR]?(?P<delim>"""|\'\'\').*(?P=delim)$',
-                     self.value, re.DOTALL) is not None)
+    @property
+    def is_docstring(self):
+        return (self.is_string and 
+                self.previous_token and 
+                self.previous_token.token_type in (token.COLON, token.NEWLINE, token.INDENT))
