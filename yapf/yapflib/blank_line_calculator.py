@@ -152,9 +152,9 @@ class _BlankLineCalculator(pytree_visitor.PyTreeVisitor):
     pytree_utils.SetNodeAnnotation(node, pytree_utils.Annotation.NEWLINES,
                                    num_newlines)
 
-  def _IsTopLevel(self, node):
-    return (not (self.class_level or self.function_level) and
-            _GetFirstChildLeaf(node).column == 0)
+def _IsTopLevel(self, node):
+    """TODO: Implement this function"""
+    return self.class_level == 0 and self.function_level == 0
 
 
 def _GetFirstChildLeaf(node):
