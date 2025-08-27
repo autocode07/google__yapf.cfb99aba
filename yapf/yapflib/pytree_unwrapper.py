@@ -95,18 +95,6 @@ class PyTreeUnwrapper(pytree_visitor.PyTreeVisitor):
     self._StartNewLine()
     return self._unwrapped_lines
 
-  def _StartNewLine(self):
-    """Finish current line and start a new one.
-
-    Place the currently accumulated line into the _unwrapped_lines list and
-    start a new one.
-    """
-    if self._cur_unwrapped_line.tokens:
-      self._unwrapped_lines.append(self._cur_unwrapped_line)
-      _MatchBrackets(self._cur_unwrapped_line)
-      _AdjustSplitPenalty(self._cur_unwrapped_line)
-    self._cur_unwrapped_line = unwrapped_line.UnwrappedLine(self._cur_depth)
-
   # pylint: disable=invalid-name,missing-docstring
   def Visit_simple_stmt(self, node):
     # A 'simple_stmt' conveniently represents a non-compound Python statement,
