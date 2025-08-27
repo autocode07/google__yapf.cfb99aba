@@ -52,10 +52,6 @@ def Reformat(uwlines, verify=True):
     state = format_decision_state.FormatDecisionState(uwline, indent_amt)
 
     if not uwline.disable:
-      if uwline.first.is_comment:
-        uwline.first.node.value = uwline.first.node.value.rstrip()
-      elif uwline.last.is_comment:
-        uwline.last.node.value = uwline.last.node.value.rstrip()
       if prev_uwline and prev_uwline.disable:
         # Keep the vertical spacing between a disabled and enabled formatting
         # region.
