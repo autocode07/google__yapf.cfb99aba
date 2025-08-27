@@ -138,7 +138,7 @@ def SpliceComments(tree):
 
 
 def _CreateCommentsFromPrefix(comment_prefix, comment_lineno, standalone=False):
-  """Create pytree nodes to represent the given comment prefix.
+    """Create pytree nodes to represent the given comment prefix.
 
   Args:
     comment_prefix: (unicode) the text of the comment from the node's prefix.
@@ -150,35 +150,36 @@ def _CreateCommentsFromPrefix(comment_prefix, comment_lineno, standalone=False):
     new COMMENT leafs. The prefix may consist of multiple comment blocks,
     separated by blank lines. Each block gets its own leaf.
   """
-  # The comment is stored in the prefix attribute, with no lineno of its
-  # own. So we only know at which line it ends. To find out at which line it
-  # starts, look at how many newlines the comment itself contains.
-  comments = []
-
-  lines = comment_prefix.split('\n')
-  index = 0
-  while index < len(lines):
-    comment_block = []
-    while index < len(lines) and lines[index].lstrip().startswith('#'):
-      comment_block.append(lines[index])
-      index += 1
-
-    if comment_block:
-      new_column = len(comment_block[0]) - len(comment_block[0].lstrip())
-      new_lineno = comment_lineno + index - 1
-      comment_block[0] = comment_block[0].lstrip()
-      comment_block[-1] = comment_block[-1].rstrip('\n')
-      comment_leaf = pytree.Leaf(type=token.COMMENT,
-                                 value='\n'.join(comment_block),
-                                 context=('', (new_lineno, new_column)))
-      comment_node = comment_leaf if not standalone else pytree.Node(
-          pygram.python_symbols.simple_stmt, [comment_leaf])
-      comments.append(comment_node)
-
-    while index < len(lines) and not lines[index].lstrip():
-      index += 1
-
-  return comments
+    if not comment_prefix.strip():
+        return []
+    
+    lines = comment_prefix.splitlines()
+    comment_nodes = []
+    current_lineno = comment_lineno
+    
+    for line in lines:
+        stripped_line = line.lstrip()
+        if stripped_line.startswith('#'):
+            # Create a COMMENT leaf node
+            comment_leaf = pytree.Leaf(
+                type=token.COMMENT,
+                value=stripped_line.rstrip(),
+                context=('', (current_lineno, 0))
+            )
+            
+            if standalone:
+                # For standalone comments, wrap in simple_stmt
+                simple_stmt = pytree.Node(
+                    pygram.python_symbols.simple_stmt,
+                    [comment_leaf, pytree.Leaf(token.NEWLINE, '\n')]
+                )
+                comment_nodes.append(simple_stmt)
+            else:
+                comment_nodes.append(comment_leaf)
+        
+        current_lineno += 1
+    
+    return comment_nodes
 
 # "Standalone line nodes" are tree nodes that have to start a new line in Python
 # code (and cannot follow a ';' or ':'). Other nodes, like 'expr_stmt', serve as
