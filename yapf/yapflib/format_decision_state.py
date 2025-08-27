@@ -99,11 +99,6 @@ class FormatDecisionState(object):
     return hash((self.next_token, self.column, self.paren_level,
                  self.start_of_line_level, self.lowest_level_on_line))
 
-  def __repr__(self):
-    return ('column::%d, next_token::%s, paren_level::%d, stack::[\n\t%s' %
-            (self.column, repr(self.next_token), self.paren_level,
-             '\n\t'.join(repr(s) for s in self.stack) + ']'))
-
   def CanSplit(self):
     """Returns True if the line can be split before the next token."""
     current = self.next_token
@@ -291,60 +286,6 @@ class FormatDecisionState(object):
       return top_of_stack.closing_scope_indent
 
     return top_of_stack.indent
-
-  def _MoveStateToNextToken(self):
-    """Calculate format decision state information and move onto the next token.
-
-    Before moving onto the next token, we first calculate the format decision
-    state given the current token and its formatting decisions. Then the format
-    decision state is set up so that the next token can be added.
-
-    Returns:
-      The penalty for the number of characters over the column limit.
-    """
-    current = self.next_token
-    if not current.OpensScope() and not current.ClosesScope():
-      self.lowest_level_on_line = min(self.lowest_level_on_line,
-                                      self.paren_level)
-
-    # If we encounter an opening bracket, we add a level to our stack to prepare
-    # for the subsequent tokens.
-    if current.OpensScope():
-      last = self.stack[-1]
-      new_indent = style.Get('CONTINUATION_INDENT_WIDTH') + last.last_space
-
-      self.stack.append(_ParenState(new_indent, self.stack[-1].last_space))
-      self.stack[-1].break_before_paremeter = False
-      self.paren_level += 1
-
-    # If we encounter a closing bracket, we can remove a level from our
-    # parenthesis stack.
-    if len(self.stack) > 1 and current.ClosesScope():
-      self.stack[-2].last_space = self.stack[-1].last_space
-      self.stack.pop()
-      self.paren_level -= 1
-
-    is_multiline_string = current.is_string and '\n' in current.value
-    if is_multiline_string:
-      # This is a multiline string. Only look at the first line.
-      self.column += len(current.value.split('\n')[0])
-    else:
-      self.column += len(current.value)
-
-    self.next_token = self.next_token.next_token
-
-    # Calculate the penalty for overflowing the column limit.
-    penalty = 0
-    if self.column > style.Get('COLUMN_LIMIT'):
-      excess_characters = self.column - style.Get('COLUMN_LIMIT')
-      penalty = style.Get('SPLIT_PENALTY_EXCESS_CHARACTER') * excess_characters
-
-    if is_multiline_string:
-      # If this is a multiline string, the column is actually the
-      # end of the last line in the string.
-      self.column = len(current.value.split('\n')[-1])
-
-    return penalty
 
 
 def _GetLengthToMatchingParen(token):
