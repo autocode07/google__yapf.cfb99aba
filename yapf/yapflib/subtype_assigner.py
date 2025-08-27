@@ -176,12 +176,7 @@ class _SubtypeAssigner(pytree_visitor.PyTreeVisitor):
       if isinstance(child, pytree.Leaf) and child.value == '**':
         self._SetTokenSubtype(child, format_token.Subtype.BINARY_OPERATOR)
 
-  def Visit_subscript(self, node):  # pylint: disable=invalid-name
-    # subscript ::= test | [test] ':' [test] [sliceop]
-    for child in node.children:
-      self.Visit(child)
-      if isinstance(child, pytree.Leaf) and child.value == ':':
-        self._SetTokenSubtype(child, format_token.Subtype.SUBSCRIPT_COLON)
+# subscript ::= test | [test] ':' [test] [sliceop]
 
   def Visit_sliceop(self, node):  # pylint: disable=invalid-name
     # sliceop ::= ':' [test]
