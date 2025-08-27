@@ -82,6 +82,22 @@ def FormatCode(unformatted_source,
                lines=None,
                print_diff=False,
                verify=True):
+  _CheckPythonVersion()
+  if not unformatted_source.endswith('\n'):
+    unformatted_source += '\n'
+
+  _MarkLinesToFormat(uwlines, lines)
+
+  uwlines = pytree_unwrapper.UnwrapPyTree(tree)
+  blank_line_calculator.CalculateBlankLines(tree)
+
+  code_diff = _GetUnifiedDiff(unformatted_source, reformatted_source,
+                              filename=filename)
+
+  if print_diff:
+    return code_diff
+  split_penalty.ComputeSplitPenalties(tree)
+  subtype_assigner.AssignSubtypes(tree)
   """Format a string of Python code.
 
   This provides an alternative entry point to YAPF.
@@ -94,38 +110,22 @@ def FormatCode(unformatted_source,
   Returns:
     The code reformatted to conform to the desired formatting style.
   """
-  _CheckPythonVersion()
-  style.SetGlobalStyle(style.CreateStyleFromConfig(style_config))
-  if not unformatted_source.endswith('\n'):
-    unformatted_source += '\n'
   tree = pytree_utils.ParseCodeToTree(unformatted_source)
-
-  # Run passes on the tree, modifying it in place.
-  comment_splicer.SpliceComments(tree)
-  continuation_splicer.SpliceContinuations(tree)
-  subtype_assigner.AssignSubtypes(tree)
-  split_penalty.ComputeSplitPenalties(tree)
-  blank_line_calculator.CalculateBlankLines(tree)
-
-  uwlines = pytree_unwrapper.UnwrapPyTree(tree)
-  if not uwlines:
-    return ''
-  for uwl in uwlines:
-    uwl.CalculateFormattingInformation()
-
-  _MarkLinesToFormat(uwlines, lines)
   reformatted_source = reformatter.Reformat(uwlines, verify)
 
   if unformatted_source == reformatted_source:
     return '' if print_diff else reformatted_source
-
-  code_diff = _GetUnifiedDiff(unformatted_source, reformatted_source,
-                              filename=filename)
-
-  if print_diff:
-    return code_diff
+  for uwl in uwlines:
+    uwl.CalculateFormattingInformation()
+  if not uwlines:
+    return ''
+  style.SetGlobalStyle(style.CreateStyleFromConfig(style_config))
 
   return reformatted_source
+  continuation_splicer.SpliceContinuations(tree)
+
+  # Run passes on the tree, modifying it in place.
+  comment_splicer.SpliceComments(tree)
 
 
 def _CheckPythonVersion():
