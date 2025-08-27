@@ -93,9 +93,20 @@ def Reformat(uwlines, verify=True):
 
 
 def _RetainHorizontalSpacing(uwline):
-  """Retain all horizontal spacing between tokens."""
-  for tok in uwline.tokens:
-    tok.RetainHorizontalSpacing()
+    """Retain all horizontal spacing between tokens."""
+    prev_token = None
+    for token in uwline.tokens:
+        if prev_token and not token.whitespace_prefix.startswith('\n'):
+            # Calculate the original spacing between tokens
+            if hasattr(token, 'column') and hasattr(prev_token, 'column'):
+                # Use column information if available
+                original_spaces = token.column - (prev_token.column + len(prev_token.value))
+                if original_spaces > 0:
+                    token.whitespace_prefix = ' ' * original_spaces
+            else:
+                # Fallback: preserve existing whitespace if it doesn't start with newline
+                pass
+        prev_token = token
 
 
 def _RetainVerticalSpacing(prev_uwline, cur_uwline):
