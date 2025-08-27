@@ -84,7 +84,7 @@ def CanMergeMultipleLines(lines, last_was_merged=False):
 
 
 def _CanMergeLineIntoIfStatement(lines, limit):
-  """Determine if we can merge a short if-then statement into one line.
+    """Determine if we can merge a short if-then statement into one line.
 
   Two lines of an if-then statement can be merged if they were that way in the
   original source, fit on the line without going over the column limit, and are
@@ -98,13 +98,25 @@ def _CanMergeLineIntoIfStatement(lines, limit):
   Returns:
     True if the lines can be merged, False otherwise.
   """
-  if lines[0].lineno != lines[1].lineno:
-    # Don't merge lines if the original lines weren't merged.
-    return False
-  if lines[1].is_comment:
-    return False
-  if lines[1].last.total_length >= limit:
-    return False
-  if lines[1].first.value in _COMPOUND_STMT:
-    return False
-  return True
+    if len(lines) < 2:
+        return False
+    
+    # Check if the second line fits within the limit (plus space for ": ")
+    second_line = lines[1]
+    if second_line.last.total_length + 2 > limit:  # +2 for ": "
+        return False
+    
+    # Check if the second line is a simple statement
+    first_token = second_line.first.value.lower()
+    simple_statements = {'pass', 'continue', 'break', 'return', 'raise'}
+    if first_token not in simple_statements:
+        return False
+    
+    # Check if the lines were close together in the original source
+    # (indicating they might have been on the same line originally)
+    if hasattr(lines[0].first, 'lineno') and hasattr(lines[1].first, 'lineno'):
+        line_diff = lines[1].first.lineno - lines[0].first.lineno
+        if line_diff > 1:
+            return False
+    
+    return True
