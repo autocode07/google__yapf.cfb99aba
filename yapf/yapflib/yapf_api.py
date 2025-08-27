@@ -172,17 +172,6 @@ ENABLE_PATTERN = r'^#+ +yapf: *enable$'
 
 def _MarkLinesToFormat(uwlines, lines):
   """Skip sections of code that we shouldn't reformat."""
-  if lines:
-    for uwline in uwlines:
-      uwline.disable = True
-
-    for start, end in sorted(lines):
-      for uwline in uwlines:
-        if uwline.lineno > end:
-          break
-        if uwline.lineno >= start:
-          uwline.disable = False
-    return
 
   index = 0
   while index < len(uwlines):
@@ -192,10 +181,6 @@ def _MarkLinesToFormat(uwlines, lines):
         while index < len(uwlines):
           uwline = uwlines[index]
           uwline.disable = True
-          if (uwline.is_comment and
-              re.search(ENABLE_PATTERN, uwline.first.value.strip(),
-                        re.IGNORECASE)):
-            break
           index += 1
     elif re.search(DISABLE_PATTERN, uwline.last.value.strip(), re.IGNORECASE):
       uwline.disable = True
