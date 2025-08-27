@@ -348,7 +348,7 @@ class FormatDecisionState(object):
 
 
 def _GetLengthToMatchingParen(token):
-  """Returns the length from one bracket to the matching bracket.
+    """Returns the length from one bracket to the matching bracket.
 
   Arguments:
     token: (FormatToken) The opening bracket token.
@@ -357,12 +357,46 @@ def _GetLengthToMatchingParen(token):
     The length to the closing paren or up to the first point where we can split
     the line. The length includes the brackets.
   """
-  if not token.matching_bracket:
-    return 0
-  end = token.matching_bracket
-  while end.next_token and not end.next_token.can_break_before:
-    end = end.next_token
-  return end.total_length - token.total_length + 1
+    if not token.OpensScope():
+        return len(token.value)
+    
+    # Map opening brackets to their closing counterparts
+    bracket_pairs = {'(': ')', '[': ']', '{': '}'}
+    opening_bracket = token.value
+    closing_bracket = bracket_pairs.get(opening_bracket)
+    
+    if not closing_bracket:
+        return len(token.value)
+    
+    current = token
+    length = 0
+    nesting_level = 0
+    
+    while current:
+        # Add the length of the current token
+        length += len(current.value)
+        
+        # Track nesting level
+        if current.value == opening_bracket:
+            nesting_level += 1
+        elif current.value == closing_bracket:
+            nesting_level -= 1
+            # If we've closed all brackets at this level, we found the match
+            if nesting_level == 0:
+                break
+        
+        # Check if we can split before the next token
+        if current.next_token and current.next_token.can_break_before and nesting_level > 0:
+            # We found a split point, return length up to here
+            break
+            
+        current = current.next_token
+        
+        # Add spaces between tokens if there's a next token
+        if current:
+            length += current.spaces_required_before
+    
+    return length
 
 
 class _ParenState(object):
