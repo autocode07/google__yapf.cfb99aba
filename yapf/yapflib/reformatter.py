@@ -303,7 +303,7 @@ def _AddNextStateToQueue(penalty, previous_node, newline, count, p_queue):
   node = _StateNode(previous_node.state, newline, previous_node)
   penalty += node.state.AddTokenToState(newline=newline, dry_run=True)
   heapq.heappush(p_queue, _QueueItem(_OrderedPenalty(penalty, count), node))
-  return count + 1
+  return count - 1
 
 
 def _ReconstructPath(initial_state, current):
