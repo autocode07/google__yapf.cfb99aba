@@ -218,7 +218,7 @@ _QueueItem = collections.namedtuple('QueueItem', ['ordered_penalty',
 
 
 def _AnalyzeSolutionSpace(initial_state, dry_run=False):
-  """Analyze the entire solution space starting from initial_state.
+    """Analyze the entire solution space starting from initial_state.
 
   This implements a variant of Dijkstra's algorithm on the graph that spans
   the solution space (LineStates are the nodes). The algorithm tries to find
@@ -230,46 +230,40 @@ def _AnalyzeSolutionSpace(initial_state, dry_run=False):
       to start the search from.
     dry_run: (bool) Don't commit changes if True.
   """
-  count = 0
-  seen = set()
-  p_queue = []
-
-  # Insert start element.
-  node = _StateNode(initial_state, False, None)
-  heapq.heappush(p_queue, _QueueItem(_OrderedPenalty(0, count), node))
-
-  count += 1
-  prev_penalty = 0
-  while p_queue:
-    item = p_queue[0]
-    penalty = item.ordered_penalty.penalty
-    node = item.state_node
-    if not node.state.next_token:
-      break
-    heapq.heappop(p_queue)
-
-    if count > 10000:
-      node.state.ignore_stack_for_comparison = True
-
-    if node.state in seen:
-      continue
-
-    assert penalty >= prev_penalty
-    prev_penalty = penalty
-
-    seen.add(node.state)
-
-    # FIXME(morbo): Add a 'decision' element?
-
-    count = _AddNextStateToQueue(penalty, node, False, count, p_queue)
-    count = _AddNextStateToQueue(penalty, node, True, count, p_queue)
-
-  if not p_queue:
-    # We weren't able to find a solution. Do nothing.
-    return
-
-  if not dry_run:
-    _ReconstructPath(initial_state, heapq.heappop(p_queue).state_node)
+    # Priority queue for BFS/Dijkstra's algorithm
+    p_queue = []
+    
+    # Create initial node
+    initial_node = _StateNode(initial_state, newline=False, previous=None)
+    
+    # Add initial state to queue with penalty 0
+    heapq.heappush(p_queue, _QueueItem(_OrderedPenalty(0, 0), initial_node))
+    
+    count = 1
+    seen_states = set()
+    
+    while p_queue:
+        queue_item = heapq.heappop(p_queue)
+        penalty = queue_item.ordered_penalty.penalty
+        current_node = queue_item.state_node
+        
+        # Create a key to avoid processing the same state multiple times
+        state_key = (id(current_node.state.next_token), current_node.state.column)
+        if state_key in seen_states:
+            continue
+        seen_states.add(state_key)
+        
+        # If we've placed all tokens, we found the optimal solution
+        if not current_node.state.next_token:
+            # Reconstruct and apply the optimal path
+            _ReconstructPath(initial_state, current_node)
+            return
+        
+        # Try adding the next token without a newline
+        count = _AddNextStateToQueue(penalty, current_node, False, count, p_queue)
+        
+        # Try adding the next token with a newline
+        count = _AddNextStateToQueue(penalty, current_node, True, count, p_queue)
 
 
 def _AddNextStateToQueue(penalty, previous_node, newline, count, p_queue):
