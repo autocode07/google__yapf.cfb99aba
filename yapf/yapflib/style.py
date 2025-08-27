@@ -203,13 +203,20 @@ def CreateStyleFromConfig(style_config):
 
 
 def _CreateConfigParserFromConfigString(config_string):
-  """Given a config string from the command line, return a config parser."""
-  config = py3compat.ConfigParser()
-  config.add_section('style')
-  for key, value in re.findall(r'([a-zA-Z0-9_]*): *([a-zA-Z0-9_]+)',
-                               config_string):
-    config.set('style', key, value)
-  return config
+    """Given a config string from the command line, return a config parser."""
+    import json
+    try:
+        config_dict = json.loads(config_string)
+    except ValueError as e:
+        raise StyleConfigError('Error parsing style config string: {0}'.format(e))
+    
+    config = py3compat.ConfigParser()
+    config.add_section('style')
+    
+    for key, value in config_dict.items():
+        config.set('style', key, str(value))
+    
+    return config
 
 
 def _CreateConfigParserFromConfigFile(config_filename):
