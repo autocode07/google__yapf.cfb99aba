@@ -326,7 +326,7 @@ def _ReconstructPath(initial_state, current):
 
 
 def _MatchingParenSplitDecision(current):
-  """Returns the splitting decision of the matching token.
+    """Returns the splitting decision of the matching token.
 
   Arguments:
     current: (_StateNode) The node in the decision graph that is the end point
@@ -335,17 +335,25 @@ def _MatchingParenSplitDecision(current):
   Returns:
     True if the matching paren split after it, False otherwise.
   """
-  # FIXME(morbo): This is not ideal, because it backtracks through code.
-  # In the general case, it shouldn't be too bad, but it is technically
-  # O(n^2) behavior, which is never good.
-  matching_bracket = current.state.next_token.matching_bracket
-  newline = current.newline
-  while current.previous:
-    if current.state.next_token.previous_token == matching_bracket:
-      break
-    newline = current.newline
-    current = current.previous
-  return newline or current.state.next_token.is_comment
+    # Get the current closing bracket token
+    closing_token = current.state.next_token
+    
+    # Find the matching opening bracket
+    matching_token = pytree_utils.GetMatchingBracket(closing_token)
+    if not matching_token:
+        return False
+    
+    # Traverse back through the decision path to find when the matching token was processed
+    node = current
+    while node.previous:
+        node = node.previous
+        # Check if this node processed the matching opening token
+        if (node.state.next_token and 
+            node.state.next_token.previous_token and
+            node.state.next_token.previous_token == matching_token):
+            return node.newline
+    
+    return False
 
 
 def _FormatFirstToken(first_token, indent_depth, prev_uwline):
