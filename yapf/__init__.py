@@ -47,44 +47,15 @@ def main(argv):
   Returns:
     0 if there were no errors, non-zero otherwise.
   """
-  parser = argparse.ArgumentParser(description='Formatter for Python code.')
-  parser.add_argument('--version',
-                      action='store_true',
-                      help='print version number and exit')
-  parser.add_argument(
-      '--style',
-      action='store',
-      default='pep8',
-      help=('specify formatting style: either a style name (for example "pep8" '
-            'or "google"), or the name of a file with style settings. pep8 is '
-            'the default.'))
-  parser.add_argument('--verify',
-                      action='store_true',
-                      help='try to verify refomatted code for syntax errors')
-  diff_inplace_group = parser.add_mutually_exclusive_group()
-  diff_inplace_group.add_argument('-d', '--diff',
-                                  action='store_true',
-                                  help='print the diff for the fixed source')
-  diff_inplace_group.add_argument('-i', '--in-place',
-                                  action='store_true',
-                                  help='make changes to files in place')
-
-  lines_recursive_group = parser.add_mutually_exclusive_group()
-  lines_recursive_group.add_argument(
-      '-l', '--lines',
-      metavar='START-END',
-      action='append',
-      default=None,
-      help='range of lines to reformat, one-based')
-  lines_recursive_group.add_argument('-r', '--recursive',
-                                     action='store_true',
-                                     help='run recursively over directories')
-
-  parser.add_argument('files', nargs='*')
-  args = parser.parse_args(argv[1:])
-
+  args = _ParseArguments(argv)
   if args.version:
     print('yapf {}'.format(__version__))
+    return 0
+
+  style_config = args.style
+
+  if args.style_help:
+    print_help(args)
     return 0
 
   if args.lines and len(args.files) > 1:
@@ -122,6 +93,13 @@ def main(argv):
               print_diff=args.diff,
               verify=args.verify)
   return 0
+
+
+def print_help(args):
+  """Prints the help menu."""
+
+  if args.style is None and not args.no_local_style:
+    parser.error('can\'t specify --style_help without --style')
 
 
 def FormatFiles(filenames, lines,
@@ -177,6 +155,91 @@ def _GetLines(line_strings):
       raise ValueError('end comes before start in line range: %r', line)
     lines.append(tuple(line))
   return lines
+
+
+def _ParseArguments(argv):
+  """Parse the command line arguments.
+
+  Arguments:
+    argv: command-line arguments, such as sys.argv (including the program name
+      in argv[0]).
+
+  Returns:
+    An object containing the arguments used to invoke the program.
+  """
+  parser = argparse.ArgumentParser(description='Formatter for Python code.')
+  parser.add_argument(
+      '--version',
+      action='store_true',
+      help='show version number and exit')
+  parser.add_argument(
+      '-v', '--verbose',
+      action='count',
+      default=0,
+      help='print verbose debugging information')
+  parser.add_argument(
+      '--no_local_style',
+      action='store_true',
+      help='don\'t search for directory-local style configuration files. '
+      'By default, YAPF automatically searches for and uses any '
+      'configuration files found, or falls back to searching for '
+      'directory-local configurations in the directory tree above '
+      'where YAPF is invoked.')
+  parser.add_argument(
+      '--style_help',
+      action='store_true',
+      help='show style settings and exit')
+  parser.add_argument(
+      '--style',
+      action='store',
+      default='pep8',
+      help=('specify formatting style: either a style name (for example '
+            '"pep8" or "google"), or the name of a file with style '
+            'settings. The default is pep8 unless a %s or %s file exists '
+            'in the same directory as the source or one of its parent '
+            'directories (for stdin, the current directory is used).' %
+            (style.LOCAL_STYLE, style.SETUP_STYLE)))
+  parser.add_argument(
+      '--verify',
+      action='store_true',
+      help='try to verify refomatted code for syntax errors')
+
+  diff_inplace_group = parser.add_mutually_exclusive_group()
+  diff_inplace_group.add_argument(
+      '-d', '--diff',
+      action='store_true',
+      help='print the diff for the fixed source')
+  diff_inplace_group.add_argument(
+      '-i', '--in-place',
+      action='store_true',
+      help='make changes to files in place')
+
+  lines_recursive_group = parser.add_mutually_exclusive_group()
+  lines_recursive_group.add_argument(
+      '-r', '--recursive',
+      action='store_true',
+      help='run recursively over directories')
+  lines_recursive_group.add_argument(
+      '-l', '--lines',
+      metavar='START-END',
+      action='append',
+      default=None,
+      help='range of lines to reformat, one-based')
+
+  parser.add_argument(
+      '-e', '--exclude',
+      metavar='pattern',
+      action='append',
+      default=None,
+      help='patterns for files to exclude from formatting')
+  parser.add_argument(
+      '--print_function',
+      action='store_true',
+      help='use print as a function when using Python 2')
+
+  parser.add_argument(
+      'files', nargs='*', help='reads from stdin when no files are specified.')
+  return parser.parse_args(argv[1:])
 
 
 def run_main():  # pylint: disable=invalid-name
