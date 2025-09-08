@@ -152,6 +152,7 @@ def FormatFiles(filenames, lines,
                                            verify=verify)
     if reformatted_code is not None:
       file_resources.WriteReformattedCode(filename, reformatted_code, in_place)
+    return changed
 
 
 def _GetLines(line_strings):
