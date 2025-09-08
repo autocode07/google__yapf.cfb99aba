@@ -65,10 +65,9 @@ def Reformat(uwlines, verify=True):
       _RetainHorizontalSpacing(uwline)
       _RetainVerticalSpacing(prev_uwline, uwline)
       _EmitLineUnformatted(state)
-    elif _CanPlaceOnSingleLine(uwline) or _LineHasContinuationMarkers(uwline):
-      # The unwrapped line fits on one line. Or the line contains continuation
-      # markers, in which case we assume the programmer formatted the code this
-      # way intentionally.
+    elif (_CanPlaceOnSingleLine(uwline) and
+          not any(tok.must_split for tok in uwline.tokens)):
+      # The unwrapped line fits on one line.
       while state.next_token:
         state.AddTokenToState(newline=False, dry_run=False)
     else:
@@ -80,11 +79,17 @@ def Reformat(uwlines, verify=True):
   formatted_code = []
   for line in final_lines:
     formatted_line = []
-    for token in line.tokens:
-      if token.name in pytree_utils.NONSEMANTIC_TOKENS:
-        continue
-      formatted_line.append(token.whitespace_prefix)
-      formatted_line.append(token.value)
+    for tok in line.tokens:
+      if not tok.is_pseudo_paren:
+        formatted_line.append(tok.whitespace_prefix)
+        formatted_line.append(tok.value)
+      else:
+        if (not tok.next_token.whitespace_prefix.startswith('\n') and
+            not tok.next_token.whitespace_prefix.startswith(' ')):
+          if (tok.previous_token.value == ':' or
+              tok.next_token.value not in ',}])'):
+            formatted_line.append(' ')
+
     formatted_code.append(''.join(formatted_line))
     if verify:
       verifier.VerifyCode(formatted_code[-1])
