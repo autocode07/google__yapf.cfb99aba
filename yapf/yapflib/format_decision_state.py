@@ -122,6 +122,10 @@ class FormatDecisionState(object):
     if current.must_break_before:
       return True
 
+    if self.stack[-1].split_before_closing_bracket and current.value in '}]':
+      # Split before the closing bracket if we can.
+      return current.node_split_penalty != split_penalty.UNBREAKABLE
+
     if (self.stack[-1].split_before_closing_bracket and
         # FIXME(morbo): Use the 'matching_bracket' instead of this.
         # FIXME(morbo): Don't forget about tuples!
