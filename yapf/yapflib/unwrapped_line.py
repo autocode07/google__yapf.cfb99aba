@@ -247,7 +247,7 @@ def _SpaceRequiredBetween(left, right):
   if (left.subtype == format_token.Subtype.DEFAULT_OR_NAMED_ASSIGN or
       right.subtype == format_token.Subtype.DEFAULT_OR_NAMED_ASSIGN):
     # A named argument or default parameter shouldn't have spaces around it.
-    return False
+    return lval == ':'
   if left.subtype in {
       format_token.Subtype.VARARGS_STAR, format_token.Subtype.KWARGS_STAR_STAR
   }:
