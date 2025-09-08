@@ -152,7 +152,9 @@ class FormatToken(object):
 
   @property
   def value(self):
-    return self._node.value
+    if self.is_continuation:
+      return self.node.value.rstrip()
+    return self.node.value
 
   @property
   def node(self):
