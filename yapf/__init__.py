@@ -87,6 +87,14 @@ def main(argv):
     print('yapf {}'.format(__version__))
     return 0
 
+  if args.style_help:
+    style.SetGlobalStyle(style.CreateStyleFromConfig(args.style))
+    print('[style]')
+    for option, docstring in sorted(style.Help().items()):
+      for line in docstring.splitlines():
+        print('# ', line.rstrip())
+    return 0
+
   if args.lines and len(args.files) > 1:
     parser.error('cannot use -l/--lines with more than one file')
 
@@ -108,10 +116,15 @@ def main(argv):
         original_source.append(py3compat.raw_input())
       except EOFError:
         break
+
+    style_config = args.style
+    if style_config is None and not args.no_local_style:
+      style_config = file_resources.GetDefaultStyleForDir(os.getcwd())
+
     sys.stdout.write(yapf_api.FormatCode(
         py3compat.unicode('\n'.join(original_source) + '\n'),
         filename='<stdin>',
-        style_config=args.style,
+        style_config=style_config,
         lines=lines,
         verify=args.verify))
     return 0
