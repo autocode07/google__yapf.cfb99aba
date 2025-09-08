@@ -280,7 +280,7 @@ class FormatDecisionState(object):
     top_of_stack = self.stack[-1]
 
     if current.OpensScope():
-      return self.first_indent if not self.paren_level else top_of_stack.indent
+      return top_of_stack.indent if self.paren_level else self.first_indent
 
     if current.ClosesScope():
       if (previous.OpensScope() or
