@@ -151,6 +151,27 @@ class FormatDecisionState(object):
           next_token.node_split_penalty < split_penalty.UNBREAKABLE):
         return style.Get('SPLIT_BEFORE_NAMED_ASSIGNS')
 
+    # Do a special check for when to split after the opening bracket.
+    current = self.next_token
+    previous = current.previous_token
+    pprevious = previous.previous_token
+    if (current.is_name and pprevious and pprevious.is_name and
+        previous.value == '('):
+      if (not self._FitsOnLine(previous, previous.matching_bracket) and
+          _IsFunctionCallWithArguments(current)):
+        # There is a function call, with more than 1 argument, where the first
+        # argument is itself a function call with arguments.  In this specific
+        # case, if we split after the first argument's opening '(', then the
+        # formatting will look bad for the rest of the arguments. E.g.:
+        #
+        #     outer_function_call(inner_function_call(
+        #         inner_arg1, inner_arg2),
+        #                         outer_arg2, outer_arg3)
+        #
+        # Instead, enforce a split before that argument to keep things looking
+        # good.
+        return True
+
     return False
 
   def AddTokenToState(self, newline, dry_run, must_split=False):

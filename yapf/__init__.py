@@ -91,7 +91,9 @@ def main(argv):
     parser.error('cannot use -l/--lines with more than one file')
 
   lines = _GetLines(args.lines) if args.lines is not None else None
-  files = file_resources.GetCommandLineFiles(argv[1:], args.recursive)
+  files = file_resources.GetCommandLineFiles(
+      args.files, args.recursive,
+      (args.exclude or []) + exclude_patterns_from_ignore_file)
   if not files:
     # No arguments specified. Read code from stdin.
     if args.in_place or args.diff:
