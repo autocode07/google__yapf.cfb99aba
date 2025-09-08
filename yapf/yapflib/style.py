@@ -220,10 +220,29 @@ def _CreateConfigParserFromConfigFile(config_filename):
         config_filename))
   with open(config_filename) as style_file:
     config = py3compat.ConfigParser()
+    if config_filename.endswith(PYPROJECT_TOML):
+      try:
+        import toml
+      except ImportError:
+        raise errors.YapfError(
+            "toml package is needed for using pyproject.toml as a "
+            "configuration file")
+
+      pyproject_toml = toml.load(style_file)
+      style_dict = pyproject_toml.get("tool", {}).get("yapf", None)
+      if style_dict is None:
+        raise StyleConfigError(
+            "Unable to find section [tool.yapf] in {0}".format(
+                config_filename))
+      for k, v in style_dict.items():
+        config.set('style', k, str(v))
+      return config
+
     config.read_file(style_file)
-    if not config.has_section('style'):
-      raise StyleConfigError('Unable to find section [style] in {0}'.format(
-          config_filename))
+    if config_filename.endswith(SETUP_CONFIG):
+      if not config.has_section('yapf'):
+        raise StyleConfigError('Unable to find section [style] in {0}'.format(
+            config_filename))
     return config
 
 
