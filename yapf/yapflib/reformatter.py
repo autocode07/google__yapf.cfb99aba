@@ -71,8 +71,16 @@ def Reformat(uwlines, verify=True):
       # way intentionally.
       while state.next_token:
         state.AddTokenToState(newline=False, dry_run=False)
+
     else:
-      _AnalyzeSolutionSpace(state, dry_run=False)
+      if not _AnalyzeSolutionSpace(state):
+        # Failsafe mode. If there isn't a solution to the line, then just emit
+        # it as is.
+        state = format_decision_state.FormatDecisionState(uwline, indent_amt)
+        state.MoveStateToNextToken()
+        _RetainHorizontalSpacing(uwline)
+        _RetainRequiredVerticalSpacing(uwline, prev_uwline, None)
+        _EmitLineUnformatted(state)
 
     final_lines.append(uwline)
     prev_uwline = uwline
@@ -83,8 +91,15 @@ def Reformat(uwlines, verify=True):
     for token in line.tokens:
       if token.name in pytree_utils.NONSEMANTIC_TOKENS:
         continue
-      formatted_line.append(token.whitespace_prefix)
-      formatted_line.append(token.value)
+      if not tok.is_pseudo_paren:
+        formatted_line.append(token.whitespace_prefix)
+        formatted_line.append(token.value)
+      else:
+        if (not tok.next_token.whitespace_prefix.startswith('\n') and
+            not tok.next_token.whitespace_prefix.startswith(' ')):
+          if (tok.previous_token.value == ':' or
+              tok.next_token.value not in ',}])'):
+            formatted_line.append(' ')
     formatted_code.append(''.join(formatted_line))
     if verify:
       verifier.VerifyCode(formatted_code[-1])
