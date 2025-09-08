@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Python formatting style settings."""
+"""Python format style guidelines."""
 
 import os
 import re
@@ -121,150 +121,15 @@ def CreateGoogleStyle():
   style['COLUMN_LIMIT'] = 80
   style['INDENT_WIDTH'] = 2
   style['BLANK_LINE_BEFORE_NESTED_CLASS_OR_DEF'] = True
+  style['SPACES_BEFORE_COMMENT'] = 2
+  style['NO_BLANK_LINE_AFTER_CLASS_OR_DEF'] = False
   style['I18N_COMMENT'] = r'#\..*'
-  style['I18N_FUNCTION_CALL'] = ['N_', '_']
-  style['SPACE_BETWEEN_ENDING_COMMA_AND_CLOSING_BRACKET'] = False
+  style['I18N_FUNCTION_CALL'] = ('N_', '_')
   return style
-
-
-_STYLE_NAME_TO_FACTORY = dict(
-    pep8=CreatePEP8Style,
-    google=CreateGoogleStyle,
-)
-
-
-def _StringListConverter(s):
-  """Option value converter for a comma-separated list of strings."""
-  return [part.strip() for part in s.split(',')]
-
-
-def _BoolConverter(s):
-  """Option value converter for a boolean."""
-  return py3compat.CONFIGPARSER_BOOLEAN_STATES[s.lower()]
-
-
-# Different style options need to have their values interpreted differently when
-# read from the config file. This dict maps an option name to a "converter"
-# function that accepts the string read for the option's value from the file and
-# returns it wrapper in actual Python type that's going to be meaningful to
-# yapf.
-#
-# Note: this dict has to map all the supported style options.
-_STYLE_OPTION_VALUE_CONVERTER = dict(
-    COLUMN_LIMIT=int,
-    I18N_COMMENT=str,
-    I18N_FUNCTION_CALL=_StringListConverter,
-    INDENT_WIDTH=int,
-    CONTINUATION_INDENT_WIDTH=int,
-    BLANK_LINE_BEFORE_NESTED_CLASS_OR_DEF=_BoolConverter,
-    SPACE_BETWEEN_ENDING_COMMA_AND_CLOSING_BRACKET=_BoolConverter,
-    SPACES_BEFORE_COMMENT=int,
-    SPLIT_BEFORE_LOGICAL_OPERATOR=_BoolConverter,
-    SPLIT_BEFORE_NAMED_ASSIGNS=_BoolConverter,
-    SPLIT_PENALTY_AFTER_UNARY_OPERATOR=int,
-    SPLIT_PENALTY_EXCESS_CHARACTER=int,
-    SPLIT_PENALTY_LOGICAL_OPERATOR=int,
-    SPLIT_PENALTY_MATCHING_BRACKET=int,
-    SPLIT_PENALTY_AFTER_OPENING_BRACKET=int,
-    SPLIT_PENALTY_FOR_ADDED_LINE_SPLIT=int,
-    USE_TAB=_BoolConverter,
-    TAB_WIDTH=int,
-)
-
-
-def CreateStyleFromConfig(style_config):
-  """Create a style dict from the given config.
-
-  Arguments:
-    style_config: either a style name or a file name. The file is expected to
-      contain settings. It can have a special BASED_ON_STYLE setting naming the
-      style which it derives from. If no such setting is found, it derives from
-      the default style. When style_config is None, the DEFAULT_STYLE_FACTORY
-      config is created.
-
-  Returns:
-    A style dict.
-
-  Raises:
-    StyleConfigError: if an unknown style option was encountered.
-  """
-  if style_config is None:
-    return DEFAULT_STYLE_FACTORY()
-  style_factory = _STYLE_NAME_TO_FACTORY.get(style_config.lower())
-  if style_factory is not None:
-    return style_factory()
-  if style_config.startswith('{'):
-    # Most likely a style specification from the command line.
-    config = _CreateConfigParserFromConfigString(style_config)
-  else:
-    # Unknown config name: assume it's a file name then.
-    config = _CreateConfigParserFromConfigFile(style_config)
-  return _CreateStyleFromConfigParser(config)
-
-
-def _CreateConfigParserFromConfigString(config_string):
-  """Given a config string from the command line, return a config parser."""
-  config = py3compat.ConfigParser()
-  config.add_section('style')
-  for key, value in re.findall(r'([a-zA-Z0-9_]*): *([a-zA-Z0-9_]+)',
-                               config_string):
-    config.set('style', key, value)
-  return config
-
-
-def _CreateConfigParserFromConfigFile(config_filename):
-  """Read the file and return a ConfigParser object."""
-  if not os.path.exists(config_filename):
-    # Provide a more meaningful error here.
-    raise StyleConfigError('"{0}" is not a valid style or file path'.format(
-        config_filename))
-  with open(config_filename) as style_file:
-    config = py3compat.ConfigParser()
-    config.read_file(style_file)
-    if not config.has_section('style'):
-      raise StyleConfigError('Unable to find section [style] in {0}'.format(
-          config_filename))
-    return config
-
-
-def _CreateStyleFromConfigParser(config):
-  """Create a style dict from a configuration file.
-
-  Arguments:
-    config: a ConfigParser object.
-
-  Returns:
-    A style dict.
-
-  Raises:
-    StyleConfigError: if an unknown style option was encountered.
-  """
-  # Initialize the base style.
-  if config.has_option('style', 'based_on_style'):
-    based_on = config.get('style', 'based_on_style').lower()
-    base_style = _STYLE_NAME_TO_FACTORY[based_on]()
-  else:
-    base_style = DEFAULT_STYLE_FACTORY()
-  # Read all options specified in the file and update the style.
-  for option, value in config.items('style'):
-    if option.lower() == 'based_on_style':
-      # Now skip this one - we've already handled it and it's not one of the
-      # recognized style options.
-      continue
-    option = option.upper()
-    if option not in _STYLE_OPTION_VALUE_CONVERTER:
-      raise StyleConfigError('Unknown style option "{0}"'.format(option))
-    base_style[option] = _STYLE_OPTION_VALUE_CONVERTER[option](value)
-  return base_style
-
-
-# The default style - used if yapf is not invoked without specifically
-# requesting a formatting style.
-DEFAULT_STYLE_FACTORY = CreatePEP8Style
 
 
 # TODO(eliben): For now we're preserving the global presence of a style dict.
 # Refactor this so that the style is passed around through yapf rather than
 # being global.
 _style = {}
-SetGlobalStyle(DEFAULT_STYLE_FACTORY())
+SetGlobalStyle(CreatePEP8Style())
